@@ -24,7 +24,10 @@ export type OrderStatus =
   | "DELIVERED"
   | "CANCELLED"
   | "RETURN_INITIATED"
-  | "RETURNED";
+  | "RETURNED"
+  | "RTO_INITIATED"
+  | "RTO_IN_TRANSIT"
+  | "RTO_DELIVERED";
 
 export interface PendingOrdersBreakdown {
   pending: number;
@@ -265,6 +268,9 @@ export interface SalesChartQueryParams {
 export interface RecentOrdersQueryParams {
   limit?: number;
   status?: OrderStatus;
+  period?: DashboardPeriod;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface TopCategoriesQueryParams {

@@ -64,14 +64,19 @@ export const AdminDashboardService = {
         startDate: params?.startDate,
         endDate: params?.endDate,
       }),
-      this.getOrderStatusSummary(),
+      this.getOrderStatusSummary(params),
       this.getTopCategories({
         period: params?.period,
         limit: params?.topCategoriesLimit ?? 5,
         startDate: params?.startDate,
         endDate: params?.endDate,
       }),
-      this.getRecentOrders({ limit: params?.recentOrdersLimit ?? 10 }),
+      this.getRecentOrders({
+        limit: params?.recentOrdersLimit ?? 10,
+        period: params?.period,
+        startDate: params?.startDate,
+        endDate: params?.endDate,
+      }),
       this.getLowStock({
         threshold: params?.lowStockThreshold ?? 10,
         limit: 10,
@@ -286,9 +291,12 @@ export const AdminDashboardService = {
    * 5. Get Order Status Lifecycle Breakdown
    * GET /api/v1/admin/dashboard/order-status-summary
    */
-  async getOrderStatusSummary(): Promise<OrderStatusSummaryResponse> {
+  async getOrderStatusSummary(
+    params?: DashboardQueryParams
+  ): Promise<OrderStatusSummaryResponse> {
     const res = await apiClient.get<OrderStatusSummaryResponse>(
-      "/admin/dashboard/order-status-summary"
+      "/admin/dashboard/order-status-summary",
+      { params }
     );
     return res.data;
   },
