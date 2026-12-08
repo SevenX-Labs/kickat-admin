@@ -90,6 +90,12 @@ export interface RevenueAnalyticsData {
     previousPeriodRevenue: number;
     growthRatePercentage: number;
   };
+  revenueByPaymentMethod?: Array<{
+    method: string;
+    revenue: number;
+    transactionsCount: number;
+    percentage: number;
+  }>;
 }
 
 export interface RevenueAnalyticsResponse {
@@ -108,6 +114,15 @@ export interface OrderAnalyticsData {
   completionRate?: number;
   cancellationRate?: number;
   hourlyHeatmap?: HourlyHeatmapItem[];
+  statusDistribution?: Array<{
+    status: string;
+    count: number;
+    percentage: number;
+  }>;
+  hourlyDistribution?: Array<{
+    hour: string;
+    ordersCount: number;
+  }>;
   summary?: {
     totalOrders: number;
     completedOrdersCount?: number;
