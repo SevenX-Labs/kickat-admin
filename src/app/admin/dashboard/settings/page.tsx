@@ -115,6 +115,7 @@ export default function SettingsPage() {
   const [deliveryExtraFeeName, setDeliveryExtraFeeName] = useState("");
   const [deliveryExtraFeeAmount, setDeliveryExtraFeeAmount] = useState<number>(0);
   const [isExtraFeeCompulsory, setIsExtraFeeCompulsory] = useState(true);
+  const [returnWindowDays, setReturnWindowDays] = useState<number>(7);
 
   const showToast = (text: string, type: "success" | "error" = "success") => {
     setToastMessage({ text, type });
@@ -196,6 +197,7 @@ export default function SettingsPage() {
         setDeliveryExtraFeeName(data.delivery.extraFeeName || "");
         setDeliveryExtraFeeAmount(data.delivery.extraFeeAmount ?? 0);
         setIsExtraFeeCompulsory(data.delivery.isExtraFeeCompulsory ?? true);
+        setReturnWindowDays(data.delivery.returnWindowDays ?? 7);
       }
     } catch (err: any) {
       showToast(
@@ -294,6 +296,7 @@ export default function SettingsPage() {
           extraFeeName: deliveryExtraFeeEnabled ? deliveryExtraFeeName.trim() || null : null,
           extraFeeAmount: Number(deliveryExtraFeeAmount) || 0,
           isExtraFeeCompulsory,
+          returnWindowDays: Math.max(0, Math.min(90, Number(returnWindowDays) || 0)),
         },
       };
 
@@ -1075,6 +1078,27 @@ export default function SettingsPage() {
                     placeholder="Ekart Logistics"
                     className="w-full rounded-2xl bg-slate-50 border border-slate-200 p-2.5 text-xs text-slate-800 disabled:opacity-50"
                   />
+                </div>
+              </div>
+
+              {/* Customer Return Policy Window */}
+              <div className="p-4 rounded-2xl bg-orange-50/50 border border-orange-200/70 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center text-xs">
+                <div className="space-y-0.5">
+                  <h3 className="font-bold text-slate-800">Customer Return Window Limit (Days)</h3>
+                  <p className="text-[11px] text-slate-500">
+                    Number of days after delivery within which customers can submit a return request (set 0 to disable returns).
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 sm:justify-end">
+                  <input
+                    type="number"
+                    min="0"
+                    max="90"
+                    value={returnWindowDays}
+                    onChange={(e) => setReturnWindowDays(Math.max(0, Math.min(90, Math.floor(Number(e.target.value) || 0))))}
+                    className="w-28 rounded-xl bg-white border border-slate-200 p-2.5 text-xs font-bold text-slate-800 text-center"
+                  />
+                  <span className="font-bold text-slate-600">days after delivery</span>
                 </div>
               </div>
 

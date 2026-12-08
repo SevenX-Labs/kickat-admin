@@ -139,6 +139,36 @@ export interface OrderPackageDetails {
   heightCm?: number | null;
 }
 
+export interface OrderRefundAuditItem {
+  id: string;
+  orderId: string;
+  orderReturnId?: string | null;
+  amount: number;
+  currency: string;
+  refundMethod: string;
+  status: string;
+  provider: string;
+  providerRefundId?: string | null;
+  transactionReference?: string | null;
+  actorType: string;
+  initiatedAt: string;
+  completedAt?: string | null;
+  failedAt?: string | null;
+  failureReason?: string | null;
+}
+
+export interface ProcessReturnQcDto {
+  qcStatus: "PASSED" | "FAILED";
+  qcNotes?: string;
+  restockItems?: boolean;
+}
+
+export interface ConfirmCodRefundDto {
+  amount?: number;
+  transactionReference: string;
+  notes?: string;
+}
+
 export interface AdminOrderDetail extends AdminOrderItem {
   discount?: number;
   notes?: string | null;
@@ -151,6 +181,7 @@ export interface AdminOrderDetail extends AdminOrderItem {
   cancelReasonOther?: string | null;
   cancelledAt?: string | null;
   returns?: any[];
+  refundAudits?: OrderRefundAuditItem[];
   packageDetails?: OrderPackageDetails | null;
   shiprocketOrderId?: string | null;
   shiprocketShipmentId?: string | null;

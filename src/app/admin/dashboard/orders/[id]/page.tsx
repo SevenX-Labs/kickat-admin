@@ -75,6 +75,13 @@ export default function OrderDetailPage({
   const [copiedAwb, setCopiedAwb] = useState(false);
   const [copiedTxn, setCopiedTxn] = useState(false);
 
+  // Return / QC / COD Refund action state
+  const [returnActionLoading, setReturnActionLoading] = useState(false);
+  const [qcNotesInput, setQcNotesInput] = useState("");
+  const [restockOnQc, setRestockOnQc] = useState(true);
+  const [codRefundRef, setCodRefundRef] = useState("");
+  const [codRefundNotes, setCodRefundNotes] = useState("");
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
@@ -659,6 +666,257 @@ export default function OrderDetailPage({
               </div>
             </div>
           </div>
+
+          {/* Returns, Quality Check (QC) & Refund Ledger */}
+          {((order.returns && order.returns.length > 0) || (order.refundAudits && order.refundAudits.length > 0)) && (
+            <div className="clay-card p-4 sm:p-6 space-y-5">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <RotateCcw className="h-4 w-4 text-purple-600" />
+                  <h2 className="font-fraunces text-sm sm:text-base font-bold text-[#2A241E]">
+                    Returns, Quality Check (QC) & Refund Flow
+                  </h2>
+                </div>
+              </div>
+
+              {order.returns && order.returns.map((ret: any) => {
+                const canConfirmReceived = ["INITIATED", "PICKUP_SCHEDULED", "PICKED_UP", "IN_TRANSIT"].includes(ret.status);
+                const canProcessQc = ret.status === "RETURN_RECEIVED" && (!ret.qcStatus || ret.qcStatus === "PENDING");
+                const canConfirmCodRefund =
+                  order.paymentMethod === "COD" &&
+                  ["RETURN_RECEIVED", "COD_REFUND_PENDING"].includes(ret.status) &&
+                  order.orderStatus !== "RETURNED";
+
+                return (
+                  <div key={ret.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-bold text-slate-900">Return #{ret.id.slice(0, 8)}</span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-purple-50 text-purple-700 border border-purple-200">
+                            {ret.status}
+                          </span>
+                          {ret.qcStatus && (
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase border ${
+                                ret.qcStatus === "PASSED"
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : ret.qcStatus === "FAILED"
+                                  ? "bg-rose-50 text-rose-700 border-rose-200"
+                                  : "bg-amber-50 text-amber-700 border-amber-200"
+                              }`}
+                            >
+                              QC: {ret.qcStatus}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-500">
+                          Requested {new Date(ret.createdAt).toLocaleString("en-IN")}
+                          {ret.returnAwb && ` • Return AWB: ${ret.returnAwb}`}
+                        </p>
+                      </div>
+                    </div>
+
+                    {Array.isArray(ret.items) && ret.items.length > 0 && (
+                      <div className="space-y-1 bg-white p-3 rounded-xl border border-slate-200/60">
+                        <span className="text-[10px] font-bold uppercase text-slate-400">Returned Items & Reasons</span>
+                        {ret.items.map((ri: any) => (
+                          <div key={ri.id} className="flex items-center justify-between text-[11px] text-slate-700">
+                            <span>Reason: <strong className="uppercase">{ri.reason}</strong>{ri.reasonOther ? ` — ${ri.reasonOther}` : ""}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {ret.qcNotes && (
+                      <p className="text-[11px] text-slate-600 bg-white p-2.5 rounded-xl border border-slate-200/60">
+                        <strong>QC Notes:</strong> {ret.qcNotes}
+                      </p>
+                    )}
+
+                    {canConfirmReceived && (
+                      <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-amber-50 border border-amber-200">
+                        <span className="text-amber-900 font-semibold">
+                          Mark returned parcel as physically received at warehouse to unlock Quality Check.
+                        </span>
+                        <button
+                          type="button"
+                          disabled={returnActionLoading}
+                          onClick={async () => {
+                            setReturnActionLoading(true);
+                            try {
+                              const res = await AdminOrderService.confirmReturnReceived(ret.id);
+                              showToast(res.message || "Return marked as received at warehouse.");
+                              fetchOrder();
+                            } catch (err) {
+                              showToast(AdminOrderService.extractErrorMessage(err, "Failed to confirm receipt"));
+                            } finally {
+                              setReturnActionLoading(false);
+                            }
+                          }}
+                          className="clay-btn-orange px-3.5 py-2 text-xs font-bold text-white shrink-0 disabled:opacity-60"
+                        >
+                          Confirm Warehouse Receipt
+                        </button>
+                      </div>
+                    )}
+
+                    {canProcessQc && (
+                      <div className="p-3.5 rounded-xl bg-white border border-indigo-200 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-slate-800">Warehouse Quality Check (QC)</span>
+                          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={restockOnQc}
+                              onChange={(e) => setRestockOnQc(e.target.checked)}
+                              className="rounded text-orange-600"
+                            />
+                            <span>Restock inventory if PASSED</span>
+                          </label>
+                        </div>
+                        <input
+                          type="text"
+                          value={qcNotesInput}
+                          onChange={(e) => setQcNotesInput(e.target.value)}
+                          placeholder="Enter QC inspection notes (e.g., seal intact, item verified)"
+                          className="w-full rounded-xl bg-slate-50 border border-slate-200 p-2 text-xs text-slate-800"
+                        />
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={returnActionLoading}
+                            onClick={async () => {
+                              setReturnActionLoading(true);
+                              try {
+                                const res = await AdminOrderService.processReturnQc(ret.id, {
+                                  qcStatus: "PASSED",
+                                  qcNotes: qcNotesInput.trim() || undefined,
+                                  restockItems: restockOnQc,
+                                });
+                                showToast(res.message || "QC Passed & refund initiated.");
+                                setQcNotesInput("");
+                                fetchOrder();
+                              } catch (err) {
+                                showToast(AdminOrderService.extractErrorMessage(err, "QC update failed"));
+                              } finally {
+                                setReturnActionLoading(false);
+                              }
+                            }}
+                            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs disabled:opacity-60"
+                          >
+                            Pass QC & Initiate Refund
+                          </button>
+                          <button
+                            type="button"
+                            disabled={returnActionLoading}
+                            onClick={async () => {
+                              setReturnActionLoading(true);
+                              try {
+                                const res = await AdminOrderService.processReturnQc(ret.id, {
+                                  qcStatus: "FAILED",
+                                  qcNotes: qcNotesInput.trim() || "Failed quality inspection",
+                                  restockItems: false,
+                                });
+                                showToast(res.message || "QC Failed — return rejected.");
+                                setQcNotesInput("");
+                                fetchOrder();
+                              } catch (err) {
+                                showToast(AdminOrderService.extractErrorMessage(err, "QC update failed"));
+                              } finally {
+                                setReturnActionLoading(false);
+                              }
+                            }}
+                            className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs disabled:opacity-60"
+                          >
+                            Fail QC (Reject Return)
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {canConfirmCodRefund && (
+                      <div className="p-3.5 rounded-xl bg-white border border-purple-200 space-y-2.5">
+                        <span className="font-bold text-purple-900 block">Confirm Manual COD Refund Payout</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={codRefundRef}
+                            onChange={(e) => setCodRefundRef(e.target.value)}
+                            placeholder="UPI / Bank UTR Reference *"
+                            className="w-full rounded-xl bg-slate-50 border border-slate-200 p-2 text-xs text-slate-800"
+                          />
+                          <input
+                            type="text"
+                            value={codRefundNotes}
+                            onChange={(e) => setCodRefundNotes(e.target.value)}
+                            placeholder="Optional payout notes"
+                            className="w-full rounded-xl bg-slate-50 border border-slate-200 p-2 text-xs text-slate-800"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          disabled={returnActionLoading || !codRefundRef.trim()}
+                          onClick={async () => {
+                            setReturnActionLoading(true);
+                            try {
+                              const res = await AdminOrderService.confirmCodRefund(order.id, {
+                                amount: order.grandTotal,
+                                transactionReference: codRefundRef.trim(),
+                                notes: codRefundNotes.trim() || undefined,
+                              });
+                              showToast(res.message || "COD refund confirmed!");
+                              setCodRefundRef("");
+                              setCodRefundNotes("");
+                              fetchOrder();
+                            } catch (err) {
+                              showToast(AdminOrderService.extractErrorMessage(err, "Failed to confirm COD refund"));
+                            } finally {
+                              setReturnActionLoading(false);
+                            }
+                          }}
+                          className="clay-btn-orange px-4 py-2 text-xs font-bold text-white disabled:opacity-60"
+                        >
+                          Mark COD Refund Completed (₹{order.grandTotal.toLocaleString("en-IN")})
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {order.refundAudits && order.refundAudits.length > 0 && (
+                <div className="space-y-2">
+                  <span className="text-[10.5px] font-bold text-slate-400 uppercase font-mono-eyebrow">
+                    Refund Audit Ledger
+                  </span>
+                  <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200/70 bg-white">
+                    {order.refundAudits.map((audit) => (
+                      <div key={audit.id} className="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-slate-800">₹{audit.amount.toLocaleString("en-IN")}</span>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">
+                              {audit.status}
+                            </span>
+                            <span className="text-[10.5px] text-slate-500">{audit.provider} • {audit.refundMethod}</span>
+                          </div>
+                          <p className="text-[10.5px] text-slate-500">
+                            Initiated: {new Date(audit.initiatedAt).toLocaleString("en-IN")}
+                            {audit.completedAt && ` • Completed: ${new Date(audit.completedAt).toLocaleString("en-IN")}`}
+                            {(audit.providerRefundId || audit.transactionReference) && ` • Ref: ${audit.providerRefundId || audit.transactionReference}`}
+                          </p>
+                          {audit.failureReason && (
+                            <p className="text-[10.5px] text-rose-600">{audit.failureReason}</p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Right 4 Cols: Customer, Address, Payment */}

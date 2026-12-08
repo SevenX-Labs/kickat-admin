@@ -72,6 +72,7 @@ export interface DeliverySettingsState {
   extraFeeName: string | null;
   extraFeeAmount: number;
   isExtraFeeCompulsory: boolean;
+  returnWindowDays?: number;
 }
 
 export interface AdminSettingsForm {
@@ -115,6 +116,7 @@ export interface PublicSettings {
     extraFeeName: string | null;
     extraFeeAmount: number;
     isExtraFeeCompulsory: boolean;
+    returnWindowDays?: number;
   };
   tax: {
     gstEnabled: boolean;

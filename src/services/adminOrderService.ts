@@ -9,6 +9,8 @@ import {
   AdminCancelOrderDto,
   AdminCancelOrderResult,
   AdminRefundOrderDto,
+  ProcessReturnQcDto,
+  ConfirmCodRefundDto,
   OrderInvoiceResponse,
   OrderPackingSlipResponse,
 } from "../types/admin-order";
@@ -80,6 +82,61 @@ export const AdminOrderService = {
       message: string;
       data: any;
     }>(`/admin/orders/${encodeURIComponent(id)}/refund`, payload);
+    return res.data;
+  },
+
+  /**
+   * 5b. Confirm Return Physically Received at Warehouse
+   * POST /api/v1/admin/orders/returns/:returnId/confirm-received
+   */
+  async confirmReturnReceived(
+    returnId: string
+  ): Promise<{ success: boolean; message: string; return: any }> {
+    const res = await apiClient.post<{
+      success: boolean;
+      message: string;
+      return: any;
+    }>(`/admin/orders/returns/${encodeURIComponent(returnId)}/confirm-received`);
+    return res.data;
+  },
+
+  /**
+   * 5c. Process Quality Check (QC) on Received Return
+   * POST /api/v1/admin/orders/returns/:returnId/qc
+   */
+  async processReturnQc(
+    returnId: string,
+    payload: ProcessReturnQcDto
+  ): Promise<{
+    success: boolean;
+    message: string;
+    qcStatus: string;
+    restockedItems: number;
+    refundStatus: string;
+  }> {
+    const res = await apiClient.post<{
+      success: boolean;
+      message: string;
+      qcStatus: string;
+      restockedItems: number;
+      refundStatus: string;
+    }>(`/admin/orders/returns/${encodeURIComponent(returnId)}/qc`, payload);
+    return res.data;
+  },
+
+  /**
+   * 5d. Confirm Manual COD Return Refund
+   * POST /api/v1/admin/orders/:id/confirm-cod-refund
+   */
+  async confirmCodRefund(
+    orderId: string,
+    payload: ConfirmCodRefundDto
+  ): Promise<{ success: boolean; message: string; data: any }> {
+    const res = await apiClient.post<{
+      success: boolean;
+      message: string;
+      data: any;
+    }>(`/admin/orders/${encodeURIComponent(orderId)}/confirm-cod-refund`, payload);
     return res.data;
   },
 
