@@ -26,7 +26,7 @@ function LoginFormContent() {
   const isSessionExpired = searchParams?.get("session_expired") === "true";
 
   const [showPassword, setShowPassword] = useState(false);
-  const [adminId, setAdminId] = useState("kickat2021");
+  const [adminId, setAdminId] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -144,7 +144,7 @@ function LoginFormContent() {
             )}
 
             {/* Form */}
-            <form className="mt-5 sm:mt-6 space-y-3.5 sm:space-y-4" onSubmit={handleSubmit}>
+            <form className="mt-5 sm:mt-6 space-y-3.5 sm:space-y-4" onSubmit={handleSubmit} autoComplete="off">
               
               {/* Admin ID */}
               <div className="space-y-1.5 text-left">
@@ -159,7 +159,8 @@ function LoginFormContent() {
                     type="text"
                     value={adminId}
                     onChange={(e) => setAdminId(e.target.value)}
-                    placeholder="e.g. kickat2021"
+                    placeholder="Enter Admin ID"
+                    autoComplete="off"
                     required
                     className="h-11 sm:h-12 w-full rounded-[12px] border border-slate-200/90 bg-[#FBFDFE] pl-10 pr-4 text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 outline-none transition-all duration-200 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/15"
                   />
