@@ -1657,6 +1657,11 @@ export default function ProductsPage() {
                                 MRP ₹{p.price.toLocaleString("en-IN")}
                               </div>
                             )}
+                            {p.vipPrice != null && p.vipPrice > 0 && (
+                              <div className="inline-block mt-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
+                                VIP ₹{Number(p.vipPrice).toLocaleString("en-IN")}
+                              </div>
+                            )}
                           </td>
 
                           {/* Stock */}
@@ -1950,13 +1955,18 @@ export default function ProductsPage() {
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                   Pricing &amp; Inventory
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-fraunces text-lg font-bold text-[#FF7A00]">
                     ₹{viewModalProduct.discountPrice || viewModalProduct.price}
                   </span>
                   {viewModalProduct.discountPrice && (
                     <span className="text-slate-400 line-through text-xs font-semibold">
                       ₹{viewModalProduct.price}
+                    </span>
+                  )}
+                  {viewModalProduct.vipPrice != null && viewModalProduct.vipPrice > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold">
+                      VIP ₹{viewModalProduct.vipPrice}
                     </span>
                   )}
                 </div>
@@ -2013,6 +2023,11 @@ export default function ProductsPage() {
                         <span className="font-bold text-slate-800 block">
                           ₹{v.discountPrice || v.price}
                         </span>
+                        {v.vipPrice != null && v.vipPrice > 0 && (
+                          <span className="text-[10px] font-bold text-amber-700 block">
+                            VIP ₹{v.vipPrice}
+                          </span>
+                        )}
                         <span className="text-[10.5px] text-emerald-600 font-semibold">
                           {v.stock} in stock
                         </span>

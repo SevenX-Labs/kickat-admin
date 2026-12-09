@@ -29,6 +29,7 @@ export interface ReviewSummaryProps {
   sellingMode: "single" | "options";
   price: number | "";
   discountPrice: number | "" | null;
+  vipPrice?: number | "" | null;
   stock: number | "";
   shippingWeightKg?: number | "";
   shippingLengthCm?: number | "";
@@ -56,6 +57,7 @@ export function ReviewSummary({
   sellingMode,
   price,
   discountPrice,
+  vipPrice,
   stock,
   shippingWeightKg,
   shippingLengthCm,
@@ -207,15 +209,15 @@ export function ReviewSummary({
         )}
 
         {sellingMode === "single" ? (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+            <div className="space-y-1 p-3 rounded-xl bg-slate-50 border border-slate-100">
               <span className="text-[11px] text-slate-400 font-semibold block">Original Price</span>
               <p className="text-base font-bold text-slate-800 mt-0.5">
                 ₹{price ? Number(price).toLocaleString("en-IN") : "0"}
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div className="space-y-1 p-3 rounded-xl bg-slate-50 border border-slate-100">
               <span className="text-[11px] text-slate-400 font-semibold block">Selling Price</span>
               <p className="text-base font-bold text-emerald-700 mt-0.5">
                 {discountPrice
@@ -224,7 +226,16 @@ export function ReviewSummary({
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div className="space-y-1 p-3 rounded-xl bg-amber-50/60 border border-amber-200/80">
+              <span className="text-[11px] text-amber-700 font-semibold block">VIP Price (Members Only)</span>
+              <p className="text-base font-bold text-amber-800 mt-0.5">
+                {vipPrice
+                  ? `₹${Number(vipPrice).toLocaleString("en-IN")}`
+                  : "Not set"}
+              </p>
+            </div>
+
+            <div className="space-y-1 p-3 rounded-xl bg-slate-50 border border-slate-100">
               <span className="text-[11px] text-slate-400 font-semibold block">Stock Available</span>
               <p className="text-base font-bold text-slate-800 mt-0.5">
                 {stock || 0} units
@@ -263,6 +274,7 @@ export function ReviewSummary({
                     <th className="pb-2 pr-3">Attributes</th>
                     <th className="pb-2 pr-3">Original Price</th>
                     <th className="pb-2 pr-3">Selling Price</th>
+                    <th className="pb-2 pr-3">VIP Price</th>
                     <th className="pb-2 pr-3">Stock</th>
                     <th className="pb-2">Shipping Info</th>
                   </tr>
@@ -294,6 +306,9 @@ export function ReviewSummary({
                       </td>
                       <td className="py-2.5 pr-3 text-emerald-700 font-bold">
                         ₹{opt.discountPrice ? Number(opt.discountPrice).toLocaleString("en-IN") : opt.price ? Number(opt.price).toLocaleString("en-IN") : "0"}
+                      </td>
+                      <td className="py-2.5 pr-3 text-amber-700 font-bold">
+                        {opt.vipPrice ? `₹${Number(opt.vipPrice).toLocaleString("en-IN")}` : "—"}
                       </td>
                       <td className="py-2.5 pr-3 font-bold text-slate-800">{opt.stock || 0}</td>
                       <td className="py-2.5 text-xs text-slate-600 font-mono">

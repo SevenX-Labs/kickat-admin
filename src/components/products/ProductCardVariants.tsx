@@ -143,6 +143,11 @@ export function ProductCardVariants({
                         </span>
                       )}
                     </div>
+                    {v.vipPrice != null && v.vipPrice > 0 && (
+                      <div className="text-[9.5px] font-bold text-amber-700">
+                        VIP ₹{Number(v.vipPrice).toLocaleString("en-IN")}
+                      </div>
+                    )}
 
                     <div className="mt-0.5">
                       {v.stock === 0 ? (

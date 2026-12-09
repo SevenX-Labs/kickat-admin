@@ -84,6 +84,7 @@ export interface ProductVariant {
   sku?: string | null;
   price: number;
   discountPrice?: number | null;
+  vipPrice?: number | null;
   stock: number;
   shippingWeightKg?: number | null;
   shippingLengthCm?: number | null;
@@ -114,6 +115,7 @@ export interface AdminProductItem {
   materials?: string | null;
   price: number;
   discountPrice?: number | null;
+  vipPrice?: number | null;
   stock: number;
   petSpecies?: PetSpecies | null;
   dietaryPreference?: DietaryPreference | null;
@@ -208,6 +210,7 @@ export interface CreateProductDto {
   materials?: string | null;
   price: number;
   discountPrice?: number | null;
+  vipPrice?: number | null;
   stock?: number;
   petSpecies?: PetSpecies | null;
   dietaryPreference?: DietaryPreference | null;
@@ -234,6 +237,7 @@ export interface CreateProductDto {
     sku?: string | null;
     price: number;
     discountPrice?: number | null;
+    vipPrice?: number | null;
     stock: number;
     shippingWeightKg?: number | null;
     shippingLengthCm?: number | null;
@@ -253,6 +257,7 @@ export interface UpdateProductDto extends Partial<CreateProductDto> {
     sku?: string | null;
     price: number;
     discountPrice?: number | null;
+    vipPrice?: number | null;
     stock: number;
     shippingWeightKg?: number | null;
     shippingLengthCm?: number | null;

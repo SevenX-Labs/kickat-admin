@@ -63,6 +63,9 @@ export function ProductCardItem({
   const displayDiscountPrice = activeVariant
     ? activeVariant.discountPrice
     : product.discountPrice;
+  const displayVipPrice = activeVariant
+    ? activeVariant.vipPrice
+    : product.vipPrice;
 
   const hasDiscount = Boolean(
     displayDiscountPrice && displayDiscountPrice < displayPrice
@@ -239,18 +242,25 @@ export function ProductCardItem({
           </div>
 
           {/* Price Hierarchy */}
-          <div className="flex items-baseline gap-1">
-            <span className="font-fraunces text-base font-bold text-[#2A241E]">
-              ₹{effectivePrice.toLocaleString("en-IN")}
-            </span>
-            {hasDiscount && (
-              <span className="text-[10px] text-slate-400 line-through">
-                ₹{displayPrice.toLocaleString("en-IN")}
+          <div className="flex flex-col items-end">
+            <div className="flex items-baseline gap-1">
+              <span className="font-fraunces text-base font-bold text-[#2A241E]">
+                ₹{effectivePrice.toLocaleString("en-IN")}
               </span>
-            )}
-            {discountPct && (
-              <span className="text-[9px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-1 py-0.2 rounded">
-                {discountPct}% OFF
+              {hasDiscount && (
+                <span className="text-[10px] text-slate-400 line-through">
+                  ₹{displayPrice.toLocaleString("en-IN")}
+                </span>
+              )}
+              {discountPct && (
+                <span className="text-[9px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-1 py-0.2 rounded">
+                  {discountPct}% OFF
+                </span>
+              )}
+            </div>
+            {displayVipPrice != null && displayVipPrice > 0 && (
+              <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-1.5 py-0.2 rounded mt-0.5">
+                VIP ₹{Number(displayVipPrice).toLocaleString("en-IN")}
               </span>
             )}
           </div>

@@ -183,6 +183,9 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
   const [discountPrice, setDiscountPrice] = useState<number | "" | null>(
     initialProduct?.discountPrice ?? ""
   );
+  const [vipPrice, setVipPrice] = useState<number | "" | null>(
+    initialProduct?.vipPrice ?? ""
+  );
   const [stock, setStock] = useState<number | "">(initialProduct?.stock ?? 0);
   const [shippingWeightKg, setShippingWeightKg] = useState<number | "">(
     initialProduct?.shippingWeightKg ?? ""
@@ -213,6 +216,7 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
           sku: v.sku || "",
           price: v.price ?? "",
           discountPrice: v.discountPrice ?? "",
+          vipPrice: v.vipPrice ?? "",
           stock: v.stock ?? 0,
           shippingWeightKg: v.shippingWeightKg ?? "",
           shippingLengthCm: v.shippingLengthCm ?? "",
@@ -478,6 +482,7 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
       price: price !== "" ? price : "",
       discountPrice:
         discountPrice !== "" && discountPrice !== null ? discountPrice : "",
+      vipPrice: vipPrice !== "" && vipPrice !== null ? vipPrice : "",
       stock: "",
       shippingWeightKg: "",
       shippingLengthCm: "",
@@ -542,6 +547,7 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
       sku: uniqueSku,
       price: source.price,
       discountPrice: source.discountPrice,
+      vipPrice: source.vipPrice,
       stock: source.stock,
       shippingWeightKg: "",
       shippingLengthCm: "",
@@ -634,6 +640,19 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
           newErrors.discountPrice =
             "Selling price must be lower than the original price.";
         }
+        if (vipPrice !== "" && vipPrice !== null) {
+          const vNum = Number(vipPrice);
+          const sNum =
+            discountPrice !== "" && discountPrice !== null && Number(discountPrice) > 0
+              ? Number(discountPrice)
+              : Number(price);
+          if (vNum < 0) {
+            newErrors.vipPrice = "VIP price cannot be negative.";
+          } else if (vNum > sNum) {
+            newErrors.vipPrice =
+              "VIP price cannot be higher than the selling price.";
+          }
+        }
         if (shippingWeightKg === "" || Number(shippingWeightKg) <= 0 || isNaN(Number(shippingWeightKg))) {
           newErrors.shippingWeightKg = "Shipping weight is required and must be greater than 0.";
         }
@@ -669,6 +688,19 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
             ) {
               newErrors[`option_${idx}_discountPrice`] =
                 "Selling price must be lower than the original price.";
+            }
+            if (opt.vipPrice !== "" && opt.vipPrice !== null && opt.vipPrice !== undefined) {
+              const vNum = Number(opt.vipPrice);
+              const sNum =
+                opt.discountPrice !== "" && opt.discountPrice !== null && Number(opt.discountPrice) > 0
+                  ? Number(opt.discountPrice)
+                  : Number(opt.price);
+              if (vNum < 0) {
+                newErrors[`option_${idx}_vipPrice`] = "VIP price cannot be negative.";
+              } else if (vNum > sNum) {
+                newErrors[`option_${idx}_vipPrice`] =
+                  "VIP price cannot exceed the selling price.";
+              }
             }
             if (
               opt.shippingWeightKg === "" ||
@@ -803,6 +835,10 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
         discountPrice !== "" && discountPrice !== null
           ? Number(discountPrice)
           : null;
+      let effectiveVipPrice =
+        vipPrice !== "" && vipPrice !== null && Number(vipPrice) > 0
+          ? Number(vipPrice)
+          : null;
 
       // If options exist, authoritative pricing is at variant level; product level takes first variant's values
       if (hasOptions) {
@@ -810,6 +846,13 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
         effectiveDiscountPrice =
           options[0].discountPrice !== "" && options[0].discountPrice !== null
             ? Number(options[0].discountPrice)
+            : null;
+        effectiveVipPrice =
+          options[0].vipPrice !== "" &&
+          options[0].vipPrice !== null &&
+          options[0].vipPrice !== undefined &&
+          Number(options[0].vipPrice) > 0
+            ? Number(options[0].vipPrice)
             : null;
       }
 
@@ -842,6 +885,13 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
                 opt.discountPrice !== null &&
                 opt.discountPrice !== undefined
                   ? Number(opt.discountPrice)
+                  : null,
+              vipPrice:
+                opt.vipPrice !== "" &&
+                opt.vipPrice !== null &&
+                opt.vipPrice !== undefined &&
+                Number(opt.vipPrice) > 0
+                  ? Number(opt.vipPrice)
                   : null,
               stock: typeof opt.stock === "number" ? opt.stock : 0,
               shippingWeightKg:
@@ -935,6 +985,7 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
           isBestSeller,
           price: effectivePrice,
           discountPrice: effectiveDiscountPrice,
+          vipPrice: effectiveVipPrice,
           stock: calculatedTotalStock,
           shippingWeightKg: !hasOptions && shippingWeightKg !== "" ? Number(shippingWeightKg) : null,
           shippingLengthCm: !hasOptions && shippingLengthCm !== "" ? Number(shippingLengthCm) : null,
@@ -978,6 +1029,7 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
           isBestSeller,
           price: effectivePrice,
           discountPrice: effectiveDiscountPrice,
+          vipPrice: effectiveVipPrice,
           stock: calculatedTotalStock,
           shippingWeightKg: !hasOptions && shippingWeightKg !== "" ? Number(shippingWeightKg) : null,
           shippingLengthCm: !hasOptions && shippingLengthCm !== "" ? Number(shippingLengthCm) : null,
@@ -1411,6 +1463,10 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
                         discountPrice !== "" && discountPrice !== null
                           ? discountPrice
                           : "",
+                      vipPrice:
+                        vipPrice !== "" && vipPrice !== null
+                          ? vipPrice
+                          : "",
                       stock: stock !== "" ? Number(stock) : "",
                       shippingWeightKg: "",
                       shippingLengthCm: "",
@@ -1453,7 +1509,7 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {/* Original Price */}
                   <div className="space-y-1">
                     <label className="block text-xs font-bold text-slate-700">
@@ -1524,6 +1580,45 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
                     ) : (
                       <p className="text-[11px] text-slate-400">
                         Leave empty if selling at Original Price.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* VIP Price */}
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold text-amber-700">
+                      VIP Price (VIP Members Only)
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-2.5 text-xs font-bold text-amber-500">
+                        ₹
+                      </span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={vipPrice ?? ""}
+                        onChange={(e) =>
+                          setVipPrice(
+                            e.target.value === "" ? "" : Number(e.target.value)
+                          )
+                        }
+                        placeholder="599"
+                        className={`w-full rounded-xl border pl-7 pr-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition ${
+                          errors.vipPrice
+                            ? "border-rose-400 bg-rose-50/20 focus:border-rose-500"
+                            : "border-amber-200 bg-amber-50/20 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15"
+                        }`}
+                      />
+                    </div>
+                    {errors.vipPrice ? (
+                      <p className="text-xs text-rose-500 font-medium flex items-center gap-1 mt-1">
+                        <AlertCircle className="h-3 w-3 shrink-0" />
+                        {errors.vipPrice}
+                      </p>
+                    ) : (
+                      <p className="text-[11px] text-amber-600/80">
+                        Exclusive price applied only for VIP members.
                       </p>
                     )}
                   </div>
@@ -1831,6 +1926,7 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
                         name: errors[`option_${idx}_name`],
                         price: errors[`option_${idx}_price`],
                         discountPrice: errors[`option_${idx}_discountPrice`],
+                        vipPrice: errors[`option_${idx}_vipPrice`],
                         stock: errors[`option_${idx}_stock`],
                         shippingWeightKg: errors[`option_${idx}_shippingWeightKg`],
                         shippingLengthCm: errors[`option_${idx}_shippingLengthCm`],
@@ -2882,6 +2978,7 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
             sellingMode={sellingMode}
             price={price}
             discountPrice={discountPrice}
+            vipPrice={vipPrice}
             stock={stock}
             shippingWeightKg={shippingWeightKg}
             shippingLengthCm={shippingLengthCm}

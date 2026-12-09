@@ -27,6 +27,7 @@ export interface OptionItemData {
   sku?: string | null;
   price: number | "";
   discountPrice?: number | "" | null;
+  vipPrice?: number | "" | null;
   stock: number | "";
   shippingWeightKg?: number | "";
   shippingLengthCm?: number | "";
@@ -53,6 +54,7 @@ export interface VariantOptionCardProps {
     name?: string;
     price?: string;
     discountPrice?: string;
+    vipPrice?: string;
     stock?: string;
     shippingWeightKg?: string;
     shippingLengthCm?: string;
@@ -455,7 +457,7 @@ export function VariantOptionCard({
       </div>
 
       {/* Option Pricing & Stock */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
         {/* Original Price */}
         <div className="space-y-1">
           <label className="block text-xs font-bold text-slate-700">
@@ -524,6 +526,42 @@ export function VariantOptionCard({
             <p className="text-xs text-rose-500 font-medium flex items-center gap-1 mt-0.5">
               <AlertCircle className="h-3 w-3 shrink-0" />
               {errors.discountPrice}
+            </p>
+          )}
+        </div>
+
+        {/* VIP Price */}
+        <div className="space-y-1">
+          <label className="block text-xs font-bold text-amber-700">
+            VIP Price (VIP Members)
+          </label>
+          <div className="relative">
+            <span className="absolute left-3 top-2 text-xs font-bold text-amber-500">
+              ₹
+            </span>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              value={option.vipPrice ?? ""}
+              onChange={(e) =>
+                onChange({
+                  ...option,
+                  vipPrice: e.target.value === "" ? "" : Number(e.target.value),
+                })
+              }
+              placeholder="e.g., 599"
+              className={`w-full rounded-xl border pl-7 pr-3 py-2 text-sm text-slate-800 placeholder-slate-400 outline-none transition ${
+                errors?.vipPrice
+                  ? "border-rose-400 bg-rose-50/20 focus:border-rose-500"
+                  : "border-amber-200 bg-amber-50/20 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15"
+              }`}
+            />
+          </div>
+          {errors?.vipPrice && (
+            <p className="text-xs text-rose-500 font-medium flex items-center gap-1 mt-0.5">
+              <AlertCircle className="h-3 w-3 shrink-0" />
+              {errors.vipPrice}
             </p>
           )}
         </div>
