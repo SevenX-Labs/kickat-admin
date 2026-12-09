@@ -102,8 +102,8 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
   const [isSlugManual, setIsSlugManual] = useState(() => mode === "edit");
   const [showAdvancedSlug, setShowAdvancedSlug] = useState(false);
   const [categoryId, setCategoryId] = useState(initialProduct?.categoryId || "");
-  const [petSpecies, setPetSpecies] = useState<PetSpecies>(
-    initialProduct?.petSpecies || "DOG"
+  const [petSpecies, setPetSpecies] = useState<PetSpecies | "">(
+    initialProduct?.petSpecies || ""
   );
   const [dietaryPreference, setDietaryPreference] = useState<DietaryPreference>(
     initialProduct?.dietaryPreference || "NON_VEG"
@@ -412,6 +412,8 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
       const derived = detectPetSpeciesFromCategory(cat, categories);
       if (derived) {
         setPetSpecies(derived);
+      } else if (mode === "create") {
+        setPetSpecies("");
       }
     }
   };
@@ -2969,7 +2971,7 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
           <ReviewSummary
             name={name}
             categoryName={selectedCategory ? getCategoryBreadcrumb(selectedCategory.id, categories) : ""}
-            petSpecies={petSpecies}
+            petSpecies={detectedSpecies || petSpecies}
             status={status}
             isTrending={isTrending}
             isBestSeller={isBestSeller}

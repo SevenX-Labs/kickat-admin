@@ -70,7 +70,7 @@ export function detectPetSpeciesFromCategory(
   if (/\b(dog|dogs|puppy|puppies|canine)\b/i.test(combined)) return "DOG";
   if (/\b(cat|cats|kitten|kittens|feline)\b/i.test(combined)) return "CAT";
   if (/\b(bird|birds|parrot|parrots|avian)\b/i.test(combined)) return "BIRD";
-  if (/\b(fish|fishes|aquarium|aquatic)\b/i.test(combined)) return "FISH";
+  if (/\b(fish|fishes|aquarium|aquariums|aquariam|aquariams|aquaria|aquatic|aquascape|goldfish|betta)\b/i.test(combined)) return "FISH";
   if (/\b(rabbit|rabbits|bunny|bunnies|hamster|guinea|rodent)\b/i.test(combined)) return "RABBIT";
 
   return null;
