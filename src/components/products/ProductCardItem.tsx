@@ -6,6 +6,7 @@ import {
   Edit2,
   Trash2,
   Eye,
+  Copy,
   ChevronDown,
   Sparkles,
 } from "lucide-react";
@@ -284,6 +285,14 @@ export function ProductCardItem({
           >
             <Edit2 className="h-3 w-3" />
             <span>Edit</span>
+          </Link>
+
+          <Link
+            href={`/admin/dashboard/products/create?duplicateFrom=${product.id}`}
+            className="clay-button h-8 w-8 flex items-center justify-center text-slate-600 hover:text-amber-600 hover:border-amber-200 hover:bg-amber-50/50 rounded-xl transition cursor-pointer shrink-0"
+            title="Duplicate into new unsaved draft"
+          >
+            <Copy className="h-3.5 w-3.5" />
           </Link>
 
           <button

@@ -14,6 +14,7 @@ import {
   Edit2,
   Trash2,
   Eye,
+  Copy,
   RefreshCw,
   SlidersHorizontal,
   Layers,
@@ -1277,13 +1278,22 @@ export default function ProductsPage() {
                           </span>
                         </div>
 
-                        <Link
-                          href={`/admin/dashboard/products/${p.id}`}
-                          className="clay-button min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-slate-600 hover:text-orange-600 transition"
-                          title="Edit Product"
-                        >
-                          <Edit2 className="h-3.5 w-3.5" />
-                        </Link>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <Link
+                            href={`/admin/dashboard/products/create?duplicateFrom=${p.id}`}
+                            className="clay-button min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-slate-600 hover:text-amber-600 transition"
+                            title="Duplicate Product"
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </Link>
+                          <Link
+                            href={`/admin/dashboard/products/${p.id}`}
+                            className="clay-button min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-slate-600 hover:text-orange-600 transition"
+                            title="Edit Product"
+                          >
+                            <Edit2 className="h-3.5 w-3.5" />
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1504,6 +1514,14 @@ export default function ProductsPage() {
                                 <span>Edit Details</span>
                               </Link>
 
+                              <Link
+                                href={`/admin/dashboard/products/create?duplicateFrom=${p.id}`}
+                                className="w-full px-2.5 py-1.5 rounded-lg text-left font-medium text-slate-700 hover:bg-amber-50 flex items-center gap-2 transition cursor-pointer"
+                              >
+                                <Copy className="h-3.5 w-3.5 text-amber-600" />
+                                <span>Duplicate</span>
+                              </Link>
+
                               <div className="h-px bg-slate-100 my-0.5" />
 
                               <button
@@ -1714,6 +1732,13 @@ export default function ProductsPage() {
 
                           {/* Actions */}
                           <td className="p-3.5 text-right space-x-1.5">
+                            <Link
+                              href={`/admin/dashboard/products/create?duplicateFrom=${p.id}`}
+                              className="clay-button p-1.5 text-slate-600 hover:text-amber-600 inline-flex rounded-lg transition"
+                              title="Duplicate Product (opens unsaved draft)"
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                            </Link>
                             <Link
                               href={`/admin/dashboard/products/${p.id}`}
                               className="clay-button p-1.5 text-slate-600 hover:text-[#FF7A00] inline-flex rounded-lg transition"
@@ -2048,13 +2073,23 @@ export default function ProductsPage() {
                 Close
               </button>
 
-              <Link
-                href={"/admin/dashboard/products/" + viewModalProduct.id}
-                className="clay-btn-orange px-5 py-2 text-xs font-bold text-white rounded-xl shadow-md transition cursor-pointer flex items-center gap-1.5"
-              >
-                <Edit2 className="h-3.5 w-3.5" />
-                <span>Edit Full Product</span>
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={"/admin/dashboard/products/create?duplicateFrom=" + viewModalProduct.id}
+                  className="clay-button px-4 py-2 text-xs font-bold text-amber-700 hover:text-amber-800 hover:border-amber-300 rounded-xl transition cursor-pointer flex items-center gap-1.5"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>Duplicate</span>
+                </Link>
+
+                <Link
+                  href={"/admin/dashboard/products/" + viewModalProduct.id}
+                  className="clay-btn-orange px-5 py-2 text-xs font-bold text-white rounded-xl shadow-md transition cursor-pointer flex items-center gap-1.5"
+                >
+                  <Edit2 className="h-3.5 w-3.5" />
+                  <span>Edit Full Product</span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>

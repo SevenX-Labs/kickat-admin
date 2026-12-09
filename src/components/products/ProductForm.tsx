@@ -64,6 +64,7 @@ import { slugify, generateProductSku } from "./slugUtils";
 export interface ProductFormProps {
   mode: "create" | "edit";
   initialProduct?: AdminProductItem | null;
+  isDuplicate?: boolean;
 }
 
 const PET_SPECIES_OPTIONS: Array<{ id: PetSpecies; label: string; icon: React.ComponentType<{ className?: string }> }> = [
@@ -84,13 +85,13 @@ const PRESET_SAFETY_BADGES = [
   "Rust-Proof & Waterproof",
 ];
 
-export function ProductForm({ mode, initialProduct }: ProductFormProps) {
+export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormProps) {
   const router = useRouter();
 
   // Navigation & Step Tracking
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState<number[]>(() =>
-    mode === "edit" ? [1, 2, 3, 4] : []
+    mode === "edit" || Boolean(initialProduct) ? [1, 2, 3, 4] : []
   );
 
   // Categories
@@ -120,6 +121,8 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
   const [images, setImages] = useState<string[]>(() =>
     initialProduct?.images && initialProduct.images.length > 0
       ? initialProduct.images
+      : initialProduct?.imageUrl
+      ? [initialProduct.imageUrl]
       : []
   );
   // Pending local files awaiting final submission upload
@@ -1109,10 +1112,16 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
           </Link>
           <div>
             <h1 className="font-fraunces text-2xl sm:text-3xl font-bold text-slate-900">
-              {mode === "create" ? "Add New Product" : "Edit Product"}
+              {isDuplicate
+                ? "Duplicate Product"
+                : mode === "create"
+                ? "Add New Product"
+                : "Edit Product"}
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              {mode === "create"
+              {isDuplicate
+                ? "Pre-filled from an existing product. Nothing is saved until you click Publish."
+                : mode === "create"
                 ? "Follow the 5 simple steps to configure and publish your product."
                 : `Editing: ${name || initialProduct?.name || "Product"}`}
             </p>
