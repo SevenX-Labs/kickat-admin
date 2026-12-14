@@ -108,6 +108,7 @@ export default function ShipmentDetailPage({
     notes: "",
   });
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [isBookingEkart, setIsBookingEkart] = useState(false);
 
   // Auto-dismiss toast
   useEffect(() => {
@@ -205,6 +206,27 @@ export default function ShipmentDetailPage({
     const rand = Math.floor(1000000000 + Math.random() * 9000000000);
     setAssignForm((prev) => ({ ...prev, awbNumber: `${courierCode}-${rand}` }));
     showToast(`Generated tracking AWB for ${assignForm.courierPartner}`, "info");
+  };
+
+  const handleBookEkart = async () => {
+    if (!shipment) return;
+    try {
+      setIsBookingEkart(true);
+      const res = await AdminShippingService.bookEkartShipment(shipment.id);
+      const awb = res?.data?.trackingNumber;
+      showToast(
+        awb ? `Ekart shipment booked! AWB: ${awb}` : res?.message || "Order pushed to Ekart!",
+        "success"
+      );
+      await fetchData(true);
+    } catch (err) {
+      showToast(
+        AdminShippingService.extractErrorMessage(err, "Failed to book Ekart shipment"),
+        "error"
+      );
+    } finally {
+      setIsBookingEkart(false);
+    }
   };
 
   // Submit Courier Assignment
@@ -446,17 +468,34 @@ export default function ShipmentDetailPage({
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           ) : (
-            <button
-              type="button"
-              onClick={() => {
-                const el = document.getElementById("fulfillment-control-card");
-                if (el) el.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="h-11 min-h-[44px] px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-xs font-bold text-white shadow-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
-            >
-              <Sparkles className="h-4 w-4" />
-              <span>Assign Courier</span>
-            </button>
+            <div className="flex items-center gap-2">
+              {shipment.status !== "CANCELLED" && (
+                <button
+                  type="button"
+                  disabled={isBookingEkart}
+                  onClick={handleBookEkart}
+                  className="clay-btn-orange h-11 min-h-[44px] px-4 rounded-xl text-xs font-bold text-white shadow-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-60"
+                >
+                  {isBookingEkart ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <RefreshCw className="h-4 w-4" />
+                  )}
+                  <span>{isBookingEkart ? "Pushing to Ekart..." : "Push to Ekart"}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById("fulfillment-control-card");
+                  if (el) el.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="h-11 min-h-[44px] px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-xs font-bold text-white shadow-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+              >
+                <Sparkles className="h-4 w-4" />
+                <span>Assign Courier</span>
+              </button>
+            </div>
           )}
         </div>
       </div>

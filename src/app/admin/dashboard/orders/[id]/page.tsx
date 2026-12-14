@@ -36,6 +36,7 @@ import {
   formatAddress,
 } from "@/types/admin-order";
 import { AdminOrderService } from "@/services/adminOrderService";
+import { AdminShippingService } from "@/services/adminShippingService";
 import UpdateOrderStatusModal from "@/components/orders/UpdateOrderStatusModal";
 import CancelOrderModal from "@/components/orders/CancelOrderModal";
 import ProcessRefundModal from "@/components/orders/ProcessRefundModal";
@@ -82,6 +83,10 @@ export default function OrderDetailPage({
   const [codRefundRef, setCodRefundRef] = useState("");
   const [codRefundNotes, setCodRefundNotes] = useState("");
 
+  // Manual Ekart push state
+  const [isBookingEkart, setIsBookingEkart] = useState(false);
+  const [ekartBookingError, setEkartBookingError] = useState<string | null>(null);
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
@@ -90,6 +95,7 @@ export default function OrderDetailPage({
   const fetchOrder = async () => {
     setLoading(true);
     setError(null);
+    setEkartBookingError(null);
     try {
       const res = await AdminOrderService.getOrderById(orderIdOrNumber);
       if (res?.data) {
@@ -214,6 +220,34 @@ export default function OrderDetailPage({
   const isCancelled = order.orderStatus === "CANCELLED";
   const isDelivered = order.orderStatus === "DELIVERED";
   const isReturned = order.orderStatus === "RETURNED" || order.orderStatus === "RETURN_INITIATED";
+  const isUnpaidOnlinePending =
+    order.orderStatus === "PENDING" &&
+    String(order.paymentMethod || "").toUpperCase() !== "COD";
+  const canBookEkart = !order.trackingNumber && !isCancelled && !isDelivered;
+
+  const handleBookEkart = async () => {
+    setIsBookingEkart(true);
+    setEkartBookingError(null);
+    try {
+      const res = await AdminShippingService.bookEkartShipment(order.id);
+      const awb = res?.data?.trackingNumber;
+      showToast(
+        awb
+          ? `Ekart shipment booked! AWB: ${awb}`
+          : res?.message || "Order pushed to Ekart successfully."
+      );
+      await fetchOrder();
+    } catch (err) {
+      const msg = AdminShippingService.extractErrorMessage(
+        err,
+        "Failed to book Ekart shipment"
+      );
+      setEkartBookingError(msg);
+      showToast(msg);
+    } finally {
+      setIsBookingEkart(false);
+    }
+  };
   const customer = order.user || order.customer;
   const address = order.address || order.shippingAddress;
   const latestPayment = order.payments && order.payments.length > 0 ? order.payments[0] : null;
@@ -563,20 +597,52 @@ export default function OrderDetailPage({
 
           {/* Courier & Shipping Logistics Card */}
           <div className="clay-card p-4 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <Truck className="h-4 w-4 text-indigo-500" />
                 <h2 className="font-fraunces text-sm sm:text-base font-bold text-[#2A241E]">
                   Courier & Dispatch Logistics
                 </h2>
               </div>
-              <button
-                onClick={() => setIsStatusModalOpen(true)}
-                className="text-xs font-bold text-indigo-600 hover:underline"
-              >
-                Edit Tracking
-              </button>
+              <div className="flex items-center gap-2.5">
+                {canBookEkart && (
+                  <button
+                    type="button"
+                    disabled={isBookingEkart || isUnpaidOnlinePending}
+                    onClick={handleBookEkart}
+                    title={
+                      isUnpaidOnlinePending
+                        ? "Online payment must complete before pushing to Ekart"
+                        : "Push this order to Ekart and generate AWB"
+                    }
+                    className="clay-btn-orange inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white transition disabled:opacity-50 cursor-pointer"
+                  >
+                    {isBookingEkart ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <RefreshCw className="h-3.5 w-3.5" />
+                    )}
+                    <span>{isBookingEkart ? "Pushing to Ekart..." : "Push to Ekart"}</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => setIsStatusModalOpen(true)}
+                  className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
+                >
+                  Edit Tracking
+                </button>
+              </div>
             </div>
+
+            {ekartBookingError && (
+              <div className="flex items-start gap-2 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-800">
+                <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold">Ekart booking failed</p>
+                  <p className="text-rose-700 mt-0.5">{ekartBookingError}</p>
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
               <div className="space-y-1">

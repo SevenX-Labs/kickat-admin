@@ -422,6 +422,29 @@ export const AdminShippingService = {
   },
 
   /**
+   * 4a. Push / Retry Booking Forward Shipment on Ekart
+   * POST /api/v1/admin/shipments/:id/book
+   */
+  async bookEkartShipment(id: string): Promise<{
+    success: boolean;
+    message?: string;
+    isExisting?: boolean;
+    isAwbAssigned?: boolean;
+    data?: {
+      orderId: string;
+      orderNumber: string;
+      courierPartner?: string | null;
+      trackingNumber?: string | null;
+      status?: string;
+    };
+  }> {
+    const res = await apiClient.post(
+      `/admin/shipments/${encodeURIComponent(id)}/book`
+    );
+    return res.data;
+  },
+
+  /**
    * 5. Update Shipment Status & Milestone Location
    * PATCH /api/v1/admin/shipments/:id/status
    */
