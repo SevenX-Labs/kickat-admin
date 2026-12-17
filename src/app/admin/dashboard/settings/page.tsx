@@ -59,7 +59,7 @@ export default function SettingsPage() {
   // CARD 1: General Settings
   const [storeName, setStoreName] = useState("Kickat");
   const [supportEmail, setSupportEmail] = useState("support@kickat.in");
-  const [supportPhone, setSupportPhone] = useState("+91 98765 43210");
+  const [supportPhone, setSupportPhone] = useState("+91 82500 76618");
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [instagramUrl, setInstagramUrl] = useState("");
   const [facebookUrl, setFacebookUrl] = useState("");
@@ -73,7 +73,7 @@ export default function SettingsPage() {
   const [marketedBy, setMarketedBy] = useState("");
   const [countryOfOrigin, setCountryOfOrigin] = useState("India");
   const [mfgConsumerCareEmail, setMfgConsumerCareEmail] = useState("support@kickat.in");
-  const [mfgConsumerCarePhone, setMfgConsumerCarePhone] = useState("+91 98765 43210");
+  const [mfgConsumerCarePhone, setMfgConsumerCarePhone] = useState("+91 82500 76618");
   const [qualityStandard, setQualityStandard] = useState("");
   const [cinNumber, setCinNumber] = useState("");
   const [shelfLife, setShelfLife] = useState("24 Months from PKD");
@@ -132,7 +132,7 @@ export default function SettingsPage() {
       if (data.general) {
         setStoreName(data.general.storeName || "Kickat");
         setSupportEmail(data.general.supportEmail || "support@kickat.in");
-        setSupportPhone(data.general.supportPhone || "+91 98765 43210");
+        setSupportPhone(data.general.supportPhone || "+91 82500 76618");
         setMaintenanceMode(Boolean(data.general.maintenanceMode));
         if (data.general.socialLinks) {
           setInstagramUrl(data.general.socialLinks.instagram || "");
@@ -150,7 +150,7 @@ export default function SettingsPage() {
         setMarketedBy(data.manufacturing.marketedBy || "");
         setCountryOfOrigin(data.manufacturing.countryOfOrigin || "India");
         setMfgConsumerCareEmail(data.manufacturing.consumerCareEmail || "support@kickat.in");
-        setMfgConsumerCarePhone(data.manufacturing.consumerCarePhone || "+91 98765 43210");
+        setMfgConsumerCarePhone(data.manufacturing.consumerCarePhone || "+91 82500 76618");
         setQualityStandard(data.manufacturing.qualityStandard || "");
         setCinNumber(data.manufacturing.cinNumber || "");
         setShelfLife(data.manufacturing.shelfLife || "24 Months from PKD");
@@ -523,7 +523,7 @@ export default function SettingsPage() {
                     required
                     value={supportPhone}
                     onChange={(e) => setSupportPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
+                    placeholder="+91 82500 76618"
                     className="w-full rounded-2xl bg-slate-50 border border-slate-200/80 p-2.5 text-xs text-slate-800 outline-hidden focus:bg-white focus:border-orange-500 transition"
                   />
                 </div>
@@ -704,7 +704,7 @@ export default function SettingsPage() {
                     type="text"
                     value={mfgConsumerCarePhone}
                     onChange={(e) => setMfgConsumerCarePhone(e.target.value)}
-                    placeholder="e.g. +91 98765 43210"
+                    placeholder="e.g. +91 82500 76618"
                     className="w-full rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-xs text-slate-800 focus:bg-white focus:border-orange-500 transition"
                   />
                 </div>
