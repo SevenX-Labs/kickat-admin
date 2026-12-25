@@ -222,8 +222,14 @@ export const ShipmentTrackingModal: React.FC<ShipmentTrackingModalProps> = ({
                 >
                   Shipment Tracking
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800">
-                  {currentData.status.replace(/_/g, " ")}
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    currentData.status === "CANCELLED"
+                      ? "bg-rose-100 text-rose-700"
+                      : "bg-orange-100 text-orange-800"
+                  }`}
+                >
+                  {loading ? "CHECKING…" : currentData.status.replace(/_/g, " ")}
                 </span>
               </div>
               <p className="text-xs font-mono text-slate-500">{currentData.orderNumber}</p>
@@ -382,7 +388,7 @@ export const ShipmentTrackingModal: React.FC<ShipmentTrackingModalProps> = ({
           </div>
 
           {/* SLA banner */}
-          {shipment.estimatedDelivery && (
+          {shipment.estimatedDelivery && currentData.status !== "CANCELLED" && (
             <div className="p-3 rounded-xl bg-blue-50/80 border border-blue-200/80 flex items-center gap-2 text-blue-900 text-xs font-medium">
               <Calendar className="h-4 w-4 text-blue-500 shrink-0" />
               <span>
