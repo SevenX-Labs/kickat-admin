@@ -73,6 +73,9 @@ export interface DeliverySettingsState {
   extraFeeAmount: number;
   isExtraFeeCompulsory: boolean;
   returnWindowDays?: number;
+  autoPickupEnabled?: boolean;
+  autoPickupTime?: string;
+  autoPickupSkipSunday?: boolean;
 }
 
 export interface AdminSettingsForm {

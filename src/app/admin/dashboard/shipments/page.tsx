@@ -36,6 +36,7 @@ import {
 } from "@/types/admin-shipping";
 import { AdminShippingService, getFallbackTrackingUrl } from "@/services/adminShippingService";
 import { TableListSkeleton } from "@/components/ui/Skeleton";
+import PickupPlanBanner from "@/components/shipments/PickupPlanBanner";
 import ShipmentTrackingModal from "@/components/shipments/ShipmentTrackingModal";
 import AssignCourierModal from "@/components/shipments/AssignCourierModal";
 import UpdateShipmentStatusModal from "@/components/shipments/UpdateShipmentStatusModal";
@@ -320,6 +321,8 @@ export default function ShipmentsPage() {
           </button>
         </div>
       </div>
+
+      <PickupPlanBanner refreshKey={shipments} />
 
       {/* KPI Metric Cards (Clicking any card automatically filters the table below) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 w-full min-w-0">

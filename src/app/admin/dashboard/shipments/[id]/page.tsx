@@ -40,6 +40,7 @@ import {
   UpdateShipmentStatusPayload,
 } from "@/types/admin-shipping";
 import { AdminShippingService, getFallbackTrackingUrl } from "@/services/adminShippingService";
+import PickupPlanBanner from "@/components/shipments/PickupPlanBanner";
 import PackingSlipModal from "@/components/orders/PackingSlipModal";
 import OrderInvoiceModal from "@/components/orders/OrderInvoiceModal";
 
@@ -244,6 +245,7 @@ export default function ShipmentDetailPage({
       });
       showToast(res.message, "success");
       setIsPickupOpen(false);
+      fetchData(true);
     } catch (err) {
       showToast(AdminShippingService.extractErrorMessage(err, "Could not request the pickup"), "error");
     } finally {
@@ -543,6 +545,8 @@ export default function ShipmentDetailPage({
           )}
         </div>
       </div>
+
+      {shipment.status === "PACKED" && <PickupPlanBanner refreshKey={shipment} />}
 
       {/* Main Grid: Left 2 Cols (Fulfillment Card + Checkpoint Timeline), Right 1 Col (Customer & Destination) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 min-w-0">

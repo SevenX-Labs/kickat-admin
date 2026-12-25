@@ -24,6 +24,19 @@ import {
   AdminShipmentDetail,
 } from "../types/admin-shipping";
 
+export interface PickupPlan {
+  enabled: boolean;
+  waitingParcels: number;
+  today: {
+    status: "REQUESTING" | "SCHEDULED" | "EXISTING" | "FAILED";
+    when: string;
+    packageCount: number;
+    pickupId: string | null;
+    message: string | null;
+  } | null;
+  next: string | null;
+}
+
 export const AdminShippingService = {
   /**
    * 1. List Shipments (Filter by Courier, Status, AWB, Dates, Search, Sort)
@@ -448,6 +461,12 @@ export const AdminShippingService = {
   async getShippingLabelUrl(id: string): Promise<string> {
     const res = await apiClient.get(`/admin/shipments/${encodeURIComponent(id)}/label`);
     return res.data.data.url;
+  },
+
+  /** Today's pickup and the next automatic one. GET /api/v1/admin/shipments/pickup-plan */
+  async getPickupPlan(): Promise<PickupPlan> {
+    const res = await apiClient.get("/admin/shipments/pickup-plan");
+    return res.data.data;
   },
 
   /** Ask the courier to collect parcels. POST /api/v1/admin/shipments/pickup-request */

@@ -115,6 +115,9 @@ export default function SettingsPage() {
   const [deliveryExtraFeeAmount, setDeliveryExtraFeeAmount] = useState<number>(0);
   const [isExtraFeeCompulsory, setIsExtraFeeCompulsory] = useState(true);
   const [returnWindowDays, setReturnWindowDays] = useState<number>(7);
+  const [autoPickupEnabled, setAutoPickupEnabled] = useState(true);
+  const [autoPickupTime, setAutoPickupTime] = useState("14:00");
+  const [autoPickupSkipSunday, setAutoPickupSkipSunday] = useState(true);
 
   const showToast = (text: string, type: "success" | "error" = "success") => {
     setToastMessage({ text, type });
@@ -196,6 +199,9 @@ export default function SettingsPage() {
         setDeliveryExtraFeeAmount(data.delivery.extraFeeAmount ?? 0);
         setIsExtraFeeCompulsory(data.delivery.isExtraFeeCompulsory ?? true);
         setReturnWindowDays(data.delivery.returnWindowDays ?? 7);
+        setAutoPickupEnabled(data.delivery.autoPickupEnabled ?? true);
+        setAutoPickupTime(data.delivery.autoPickupTime ?? "14:00");
+        setAutoPickupSkipSunday(data.delivery.autoPickupSkipSunday ?? true);
       }
     } catch (err: any) {
       showToast(
@@ -295,6 +301,9 @@ export default function SettingsPage() {
           extraFeeAmount: Number(deliveryExtraFeeAmount) || 0,
           isExtraFeeCompulsory,
           returnWindowDays: Math.max(0, Math.min(90, Number(returnWindowDays) || 0)),
+          autoPickupEnabled,
+          autoPickupTime,
+          autoPickupSkipSunday,
         },
       };
 
@@ -1066,6 +1075,54 @@ export default function SettingsPage() {
                   />
                 </div>
 
+              </div>
+
+              {/* Automatic courier pickup */}
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <h3 className="font-bold text-slate-800">Automatic Delhivery Pickup</h3>
+                    <p className="text-[11px] text-slate-500">
+                      Orders placed before 6 AM are collected the same day, later orders the next day. Keep parcels packed and labelled before the pickup time.
+                    </p>
+                  </div>
+                  <label className="flex items-center gap-2 cursor-pointer shrink-0">
+                    <span className="font-bold text-slate-700">Enable</span>
+                    <input
+                      type="checkbox"
+                      checked={autoPickupEnabled}
+                      onChange={(e) => setAutoPickupEnabled(e.target.checked)}
+                      className="rounded text-orange-600 h-4 w-4 cursor-pointer"
+                    />
+                  </label>
+                </div>
+                {autoPickupEnabled && (
+                  <div className="flex flex-wrap items-center gap-4">
+                    <label className="flex items-center gap-2 font-bold text-slate-700">
+                      Pickup time
+                      <select
+                        value={autoPickupTime}
+                        onChange={(e) => setAutoPickupTime(e.target.value)}
+                        className="rounded-xl bg-white border border-slate-200 p-2.5 font-medium text-slate-800"
+                      >
+                        {[10, 11, 12, 13, 14, 15, 16, 17, 18].map((hour) => (
+                          <option key={hour} value={`${hour}:00`}>
+                            {`After ${hour % 12 || 12}:00 ${hour < 12 ? "AM" : "PM"}`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer font-bold text-slate-700">
+                      <input
+                        type="checkbox"
+                        checked={autoPickupSkipSunday}
+                        onChange={(e) => setAutoPickupSkipSunday(e.target.checked)}
+                        className="rounded text-orange-600 h-4 w-4 cursor-pointer"
+                      />
+                      No pickup on Sunday
+                    </label>
+                  </div>
+                )}
               </div>
 
               {/* Customer Return Policy Window */}
