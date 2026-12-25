@@ -30,9 +30,7 @@ export const AssignCourierModal: React.FC<AssignCourierModalProps> = ({
   const [courierPartner, setCourierPartner] = useState("Delhivery");
   const [awbNumber, setAwbNumber] = useState("");
   const [estimatedDelivery, setEstimatedDelivery] = useState("");
-  const [pickupLocation, setPickupLocation] = useState(
-    "Mumbai Central Fulfillment Warehouse"
-  );
+  const [pickupLocation, setPickupLocation] = useState("");
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +48,7 @@ export const AssignCourierModal: React.FC<AssignCourierModalProps> = ({
         const defaultDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
         setEstimatedDelivery(defaultDate.toISOString().slice(0, 10));
       }
-      setPickupLocation("Mumbai Central Fulfillment Warehouse");
+      setPickupLocation("");
       setNotes("");
       setError(null);
     }

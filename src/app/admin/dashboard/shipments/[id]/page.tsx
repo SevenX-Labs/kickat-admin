@@ -83,7 +83,7 @@ export default function ShipmentDetailPage({
     courierPartner: "Delhivery",
     awbNumber: "",
     estimatedDelivery: "",
-    pickupLocation: "Kickat Central Warehouse, Mumbai",
+    pickupLocation: "",
     notes: "",
   });
   const [isAssigning, setIsAssigning] = useState(false);
@@ -146,7 +146,7 @@ export default function ShipmentDetailPage({
           courierPartner: shp.courierPartner && shp.courierPartner !== "Unassigned" ? shp.courierPartner : "Delhivery",
           awbNumber: shp.awbNumber || "",
           estimatedDelivery: shp.estimatedDelivery ? new Date(shp.estimatedDelivery).toISOString().slice(0, 10) : new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10),
-          pickupLocation: shp.pickupLocation || "Kickat Central Warehouse, Mumbai",
+          pickupLocation: shp.pickupLocation || "",
           notes: shp.notes || "",
         });
 
@@ -589,7 +589,7 @@ export default function ShipmentDetailPage({
                   {shipment.courierPartner || "None assigned"}
                 </p>
                 <p className="text-[10.5px] text-slate-500">
-                  {shipment.pickupLocation || "Kickat Central Warehouse, Mumbai"}
+                  {shipment.pickupLocation || "KickAt Warehouse"}
                 </p>
               </div>
 
@@ -704,7 +704,7 @@ export default function ShipmentDetailPage({
                         type="text"
                         value={assignForm.pickupLocation}
                         onChange={(e) => setAssignForm((prev) => ({ ...prev, pickupLocation: e.target.value }))}
-                        placeholder="e.g. Kickat Central Warehouse, Mumbai"
+                        placeholder="e.g. KickAt Warehouse"
                         className="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs font-medium text-slate-800 outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
                       />
                     </div>

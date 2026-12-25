@@ -93,7 +93,7 @@ export const ShipmentTrackingModal: React.FC<ShipmentTrackingModalProps> = ({
         ? [
             {
               status: "PACKED",
-              location: "Kickat Central Warehouse, Mumbai",
+              location: "KickAt Warehouse",
               timestamp: new Date(baseCreated + 3600000).toISOString(),
             },
           ]
@@ -102,7 +102,7 @@ export const ShipmentTrackingModal: React.FC<ShipmentTrackingModalProps> = ({
         ? [
             {
               status: "SHIPPED",
-              location: "Mumbai Logistics Hub",
+              location: "Courier Hub",
               timestamp: new Date(baseCreated + 14400000).toISOString(),
             },
           ]
@@ -135,7 +135,7 @@ export const ShipmentTrackingModal: React.FC<ShipmentTrackingModalProps> = ({
       awbNumber: shp.awbNumber || "Pending Assignment",
       status: shp.status,
       trackingUrl: shp.trackingUrl || "",
-      origin: "Kickat Central Warehouse, Mumbai",
+      origin: "KickAt Warehouse",
       destination: shp.destination?.fullAddress || `${shp.customer.city || "Destination"}, ${shp.customer.pincode || ""}`,
       estimatedDelivery: shp.estimatedDelivery || undefined,
       checkpoints,
@@ -151,7 +151,7 @@ export const ShipmentTrackingModal: React.FC<ShipmentTrackingModalProps> = ({
         {
           stage: "PACKED",
           title: "Packed at Warehouse",
-          location: "Kickat Central Warehouse, Mumbai",
+          location: "KickAt Warehouse",
           timestamp: new Date(baseCreated + 3600000).toISOString(),
           isCompleted: currentIndex >= 2 || shp.status === "PACKED",
           description: "Items picked, verified, and safely packed.",
@@ -159,7 +159,7 @@ export const ShipmentTrackingModal: React.FC<ShipmentTrackingModalProps> = ({
         {
           stage: "SHIPPED",
           title: "Handed Over to Courier",
-          location: "Mumbai Logistics Hub",
+          location: "Courier Hub",
           timestamp: new Date(baseCreated + 14400000).toISOString(),
           isCompleted: currentIndex >= 3 || shp.status === "SHIPPED",
           description: shp.courierPartner ? `Dispatched via ${shp.courierPartner}.` : "Package in transit.",
@@ -191,7 +191,7 @@ export const ShipmentTrackingModal: React.FC<ShipmentTrackingModalProps> = ({
     courierPartner: shipment.courierPartner || "Unassigned",
     awbNumber: shipment.awbNumber || "Pending Assignment",
     status: shipment.status,
-    origin: "Kickat Central Warehouse, Mumbai",
+    origin: "KickAt Warehouse",
     destination: shipment.destination?.city || shipment.customer.city || "Customer Address",
     trackingUrl: shipment.trackingUrl || "",
     checkpoints: [],
@@ -292,7 +292,7 @@ export const ShipmentTrackingModal: React.FC<ShipmentTrackingModalProps> = ({
                 <span>Origin Hub</span>
               </div>
               <p className="text-xs font-semibold text-slate-800">
-                {currentData.origin || "Kickat Central Warehouse, Mumbai"}
+                {currentData.origin || "KickAt Warehouse"}
               </p>
             </div>
 

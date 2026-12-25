@@ -297,7 +297,7 @@ export const ShipmentDetailModal: React.FC<ShipmentDetailModalProps> = ({
                   {courier || "Pending Assignment"}
                 </p>
                 <p className="text-[10.5px] text-slate-500 mt-0.5">
-                  Hub: {detail?.pickupLocation || "Kickat Central Warehouse, Mumbai"}
+                  Hub: {detail?.pickupLocation || "KickAt Warehouse"}
                 </p>
               </div>
 

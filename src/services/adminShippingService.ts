@@ -217,7 +217,7 @@ export const AdminShippingService = {
           })),
           itemsCount: item.itemsCount || (item.items?.length ?? 1),
           itemsSummary: item.itemsSummary,
-          pickupLocation: item.pickupLocation || "Kickat Central Warehouse, Mumbai",
+          pickupLocation: item.pickupLocation || "KickAt Warehouse",
           notes: item.notes,
           subtotal: item.subtotal,
           deliveryFee: item.deliveryFee,
@@ -286,7 +286,7 @@ export const AdminShippingService = {
             })),
             itemsCount: ord.itemsCount || (ord.items?.length ?? 1),
             itemsSummary: ord.itemsSummary,
-            pickupLocation: "Kickat Central Warehouse, Mumbai",
+            pickupLocation: "KickAt Warehouse",
             notes: ord.deliveryInstructions || undefined,
             subtotal: ord.subtotal,
             deliveryFee: ord.deliveryFee,
@@ -332,7 +332,7 @@ export const AdminShippingService = {
               awbNumber: awb,
               status: ord.status || ord.orderStatus || "SHIPPED",
               trackingUrl: getFallbackTrackingUrl(courier, awb),
-              origin: "Kickat Central Fulfillment Warehouse, Mumbai",
+              origin: "KickAt Warehouse",
               destination: [ord.shippingAddress?.city, ord.shippingAddress?.state, ord.shippingAddress?.pincode]
                 .filter(Boolean)
                 .join(", "),
@@ -348,7 +348,7 @@ export const AdminShippingService = {
                   ? [
                       {
                         status: "PACKED",
-                        location: "Kickat Central Hub, Mumbai",
+                        location: "KickAt Warehouse",
                         timestamp: new Date(baseCreated + 3600000).toISOString(),
                         description: "Items packed, shipping label generated & manifests printed",
                       },
@@ -360,7 +360,7 @@ export const AdminShippingService = {
                   ? [
                       {
                         status: "SHIPPED",
-                        location: `${courier} Logistics Hub, Mumbai Sort Facility`,
+                        location: `${courier} Hub`,
                         timestamp: new Date(baseCreated + 14400000).toISOString(),
                         description: `Dispatched in linehaul transit via ${courier}`,
                       },
