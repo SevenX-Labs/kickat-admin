@@ -1125,7 +1125,7 @@ export default function ShipmentDetailPage({
               <span>KickAt Logistics Guarantee</span>
             </div>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Tracking refreshes when this page is opened and automatically every 30 minutes.
+              Tracking refreshes when this page is opened and automatically every 10 minutes.
             </p>
           </div>
         </div>
