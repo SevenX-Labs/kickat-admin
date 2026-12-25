@@ -34,7 +34,7 @@ import {
   AdminShipmentPagination,
   ShipmentStatus,
 } from "@/types/admin-shipping";
-import { AdminShippingService } from "@/services/adminShippingService";
+import { AdminShippingService, getFallbackTrackingUrl } from "@/services/adminShippingService";
 import { TableListSkeleton } from "@/components/ui/Skeleton";
 import ShipmentTrackingModal from "@/components/shipments/ShipmentTrackingModal";
 import AssignCourierModal from "@/components/shipments/AssignCourierModal";
@@ -44,16 +44,6 @@ import ShipmentCourierDropdown from "@/components/shipments/ShipmentCourierDropd
 import ShipmentDetailModal from "@/components/shipments/ShipmentDetailModal";
 import PackingSlipModal from "@/components/orders/PackingSlipModal";
 import OrderInvoiceModal from "@/components/orders/OrderInvoiceModal";
-
-const COURIER_FILTER_OPTIONS = [
-  { value: "ALL", label: "All Couriers" },
-  { value: "Delhivery", label: "Delhivery" },
-  { value: "Shiprocket", label: "Shiprocket" },
-  { value: "Blue Dart", label: "Blue Dart" },
-  { value: "Shadowfax", label: "Shadowfax" },
-  { value: "DTDC", label: "DTDC" },
-  { value: "Xpressbees", label: "Xpressbees" },
-];
 
 const STATUS_FILTER_OPTIONS: { value: "ALL" | ShipmentStatus; label: string }[] = [
   { value: "ALL", label: "All Statuses" },
@@ -296,7 +286,7 @@ export default function ShipmentsPage() {
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Ekart Logistics fulfillment portal, live AWB tracking, courier assignments & packing slips
+            Delhivery fulfillment portal, live AWB tracking, courier assignments & packing slips
           </p>
         </div>
 
@@ -813,7 +803,7 @@ export default function ShipmentsPage() {
             const currentOrderId = shp.orderId || shp.id;
             const trackingUrl =
               shp.trackingUrl ||
-              (shp.awbNumber ? `https://app.elite.ekartlogistics.in/track/${shp.awbNumber}` : "");
+              (shp.awbNumber ? getFallbackTrackingUrl(shp.courierPartner, shp.awbNumber) : "");
 
             return (
               <div key={shp.id} className="clay-card p-4 space-y-3 min-w-0">
@@ -987,7 +977,7 @@ export default function ShipmentsPage() {
                   const currentOrderId = shp.orderId || shp.id;
                   const currentTrackingUrl =
                     shp.trackingUrl ||
-                    (shp.awbNumber ? `https://app.elite.ekartlogistics.in/track/${shp.awbNumber}` : "");
+                    (shp.awbNumber ? getFallbackTrackingUrl(shp.courierPartner, shp.awbNumber) : "");
 
                   return (
                     <tr

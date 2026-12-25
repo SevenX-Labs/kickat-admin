@@ -110,7 +110,6 @@ export default function SettingsPage() {
   const [deliveryFee, setDeliveryFee] = useState<number>(50);
   const [freeDeliveryThreshold, setFreeDeliveryThreshold] = useState<number>(499);
   const [estimatedDays, setEstimatedDays] = useState<number>(3);
-  const [courierDefault, setCourierDefault] = useState("Delhivery");
   const [deliveryExtraFeeEnabled, setDeliveryExtraFeeEnabled] = useState(false);
   const [deliveryExtraFeeName, setDeliveryExtraFeeName] = useState("");
   const [deliveryExtraFeeAmount, setDeliveryExtraFeeAmount] = useState<number>(0);
@@ -192,7 +191,6 @@ export default function SettingsPage() {
         setDeliveryFee(data.delivery.deliveryFee ?? 0);
         setFreeDeliveryThreshold(data.delivery.freeDeliveryThreshold ?? 499);
         setEstimatedDays(data.delivery.estimatedDays ?? 3);
-        setCourierDefault(data.delivery.courierDefault || "Delhivery");
         setDeliveryExtraFeeEnabled(Boolean(data.delivery.extraFeeEnabled));
         setDeliveryExtraFeeName(data.delivery.extraFeeName || "");
         setDeliveryExtraFeeAmount(data.delivery.extraFeeAmount ?? 0);
@@ -291,7 +289,7 @@ export default function SettingsPage() {
           deliveryFee: Number(deliveryFee) || 0,
           freeDeliveryThreshold: Number(freeDeliveryThreshold) || 0,
           estimatedDays: Number(estimatedDays) || 0,
-          courierDefault: courierDefault.trim(),
+          courierDefault: "Delhivery",
           extraFeeEnabled: deliveryExtraFeeEnabled,
           extraFeeName: deliveryExtraFeeEnabled ? deliveryExtraFeeName.trim() || null : null,
           extraFeeAmount: Number(deliveryExtraFeeAmount) || 0,
@@ -1068,17 +1066,6 @@ export default function SettingsPage() {
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="block font-bold text-slate-700">Default Courier Partner</label>
-                  <input
-                    type="text"
-                    disabled={!deliveryFeeEnabled}
-                    value={courierDefault}
-                    onChange={(e) => setCourierDefault(e.target.value)}
-                    placeholder="Ekart Logistics"
-                    className="w-full rounded-2xl bg-slate-50 border border-slate-200 p-2.5 text-xs text-slate-800 disabled:opacity-50"
-                  />
-                </div>
               </div>
 
               {/* Customer Return Policy Window */}

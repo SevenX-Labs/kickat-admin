@@ -30,19 +30,6 @@ const ORDER_STATUS_OPTIONS: { label: string; value: OrderStatus; desc: string }[
   { label: "Returned", value: "RETURNED", desc: "Goods received back in warehouse" },
 ];
 
-const COURIER_OPTIONS = [
-  "Delhivery",
-  "Shiprocket",
-  "Blue Dart",
-  "Xpressbees",
-  "Shadowfax",
-  "DTDC",
-  "Ekart Logistics",
-  "Ecom Express",
-  "Internal Runner / Same-day",
-  "Other",
-];
-
 export const UpdateOrderStatusModal: React.FC<UpdateOrderStatusModalProps> = ({
   orderId,
   orderNumber,
@@ -55,7 +42,9 @@ export const UpdateOrderStatusModal: React.FC<UpdateOrderStatusModalProps> = ({
   onSuccess,
 }) => {
   const [status, setStatus] = useState<OrderStatus>(currentStatus || "PROCESSING");
-  const [courierPartner, setCourierPartner] = useState(currentCourier || "");
+  // Not selectable: keeps the existing courier, otherwise Delhivery.
+  const courierPartner =
+    currentCourier && currentCourier !== "Unassigned" ? currentCourier : "Delhivery";
   const [trackingNumber, setTrackingNumber] = useState(currentTracking || "");
   const [estimatedDelivery, setEstimatedDelivery] = useState(
     currentEstimatedDelivery ? currentEstimatedDelivery.substring(0, 16) : ""
@@ -74,7 +63,7 @@ export const UpdateOrderStatusModal: React.FC<UpdateOrderStatusModalProps> = ({
     try {
       const payload: UpdateOrderStatusDto = {
         status,
-        courierPartner: courierPartner.trim() || undefined,
+        courierPartner: trackingNumber.trim() ? courierPartner : undefined,
         trackingNumber: trackingNumber.trim() || undefined,
         estimatedDelivery: estimatedDelivery ? new Date(estimatedDelivery).toISOString() : undefined,
         notes: notes.trim() || undefined,
@@ -148,20 +137,10 @@ export const UpdateOrderStatusModal: React.FC<UpdateOrderStatusModalProps> = ({
           {/* Courier Logistics fields (highlighted especially for SHIPPED / OUT_FOR_DELIVERY) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div className="space-y-1.5">
-              <label className="font-bold text-slate-700">Courier Partner</label>
-              <input
-                type="text"
-                list="courier-list"
-                value={courierPartner}
-                onChange={(e) => setCourierPartner(e.target.value)}
-                placeholder="e.g. Ekart Logistics"
-                className="w-full rounded-xl bg-[#F8F5F1] border border-slate-200/80 px-3 py-2.5 text-xs font-medium text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-orange-500/20"
-              />
-              <datalist id="courier-list">
-                {COURIER_OPTIONS.map((c) => (
-                  <option key={c} value={c} />
-                ))}
-              </datalist>
+              <span className="font-bold text-slate-700 block">Courier</span>
+              <p className="w-full rounded-xl bg-slate-100 border border-slate-200/80 px-3 py-2.5 text-xs font-medium text-slate-800">
+                {courierPartner}
+              </p>
             </div>
 
             <div className="space-y-1.5">
@@ -170,7 +149,7 @@ export const UpdateOrderStatusModal: React.FC<UpdateOrderStatusModalProps> = ({
                 type="text"
                 value={trackingNumber}
                 onChange={(e) => setTrackingNumber(e.target.value)}
-                placeholder="e.g. DLH-9928172641"
+                placeholder="Waybill from Delhivery"
                 className="w-full rounded-xl bg-[#F8F5F1] border border-slate-200/80 px-3 py-2.5 text-xs font-mono font-medium text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-orange-500/20"
               />
             </div>

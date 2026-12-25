@@ -28,11 +28,7 @@ const STATUS_OPTIONS: { label: string; value: "ALL" | ShipmentStatus }[] = [
 const COURIER_OPTIONS: { label: string; value: string }[] = [
   { label: "All Couriers", value: "ALL" },
   { label: "Delhivery", value: "Delhivery" },
-  { label: "Blue Dart", value: "Blue Dart" },
-  { label: "Shiprocket", value: "Shiprocket" },
-  { label: "Shadowfax", value: "Shadowfax" },
-  { label: "DTDC", value: "DTDC" },
-  { label: "Xpressbees", value: "Xpressbees" },
+  { label: "Ekart (old orders)", value: "Ekart" },
 ];
 
 export const ShipmentFilterSheet: React.FC<ShipmentFilterSheetProps> = ({

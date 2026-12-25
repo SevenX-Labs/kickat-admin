@@ -83,9 +83,9 @@ export default function OrderDetailPage({
   const [codRefundRef, setCodRefundRef] = useState("");
   const [codRefundNotes, setCodRefundNotes] = useState("");
 
-  // Manual Ekart push state
-  const [isBookingEkart, setIsBookingEkart] = useState(false);
-  const [ekartBookingError, setEkartBookingError] = useState<string | null>(null);
+  // Manual Delhivery push state
+  const [isBooking, setIsBooking] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -95,7 +95,7 @@ export default function OrderDetailPage({
   const fetchOrder = async () => {
     setLoading(true);
     setError(null);
-    setEkartBookingError(null);
+    setBookingError(null);
     try {
       const res = await AdminOrderService.getOrderById(orderIdOrNumber);
       if (res?.data) {
@@ -223,29 +223,29 @@ export default function OrderDetailPage({
   const isUnpaidOnlinePending =
     order.orderStatus === "PENDING" &&
     String(order.paymentMethod || "").toUpperCase() !== "COD";
-  const canBookEkart = !order.trackingNumber && !isCancelled && !isDelivered;
+  const canBook = !order.trackingNumber && !isCancelled && !isDelivered;
 
-  const handleBookEkart = async () => {
-    setIsBookingEkart(true);
-    setEkartBookingError(null);
+  const handleBookShipment = async () => {
+    setIsBooking(true);
+    setBookingError(null);
     try {
-      const res = await AdminShippingService.bookEkartShipment(order.id);
+      const res = await AdminShippingService.bookShipment(order.id);
       const awb = res?.data?.trackingNumber;
       showToast(
         awb
-          ? `Ekart shipment booked! AWB: ${awb}`
-          : res?.message || "Order pushed to Ekart successfully."
+          ? `Delhivery shipment booked! AWB: ${awb}`
+          : res?.message || "Order pushed to Delhivery successfully."
       );
       await fetchOrder();
     } catch (err) {
       const msg = AdminShippingService.extractErrorMessage(
         err,
-        "Failed to book Ekart shipment"
+        "Failed to book Delhivery shipment"
       );
-      setEkartBookingError(msg);
+      setBookingError(msg);
       showToast(msg);
     } finally {
-      setIsBookingEkart(false);
+      setIsBooking(false);
     }
   };
   const customer = order.user || order.customer;
@@ -605,24 +605,24 @@ export default function OrderDetailPage({
                 </h2>
               </div>
               <div className="flex items-center gap-2.5">
-                {canBookEkart && (
+                {canBook && (
                   <button
                     type="button"
-                    disabled={isBookingEkart || isUnpaidOnlinePending}
-                    onClick={handleBookEkart}
+                    disabled={isBooking || isUnpaidOnlinePending}
+                    onClick={handleBookShipment}
                     title={
                       isUnpaidOnlinePending
-                        ? "Online payment must complete before pushing to Ekart"
-                        : "Push this order to Ekart and generate AWB"
+                        ? "Online payment must complete before pushing to Delhivery"
+                        : "Push this order to Delhivery and generate AWB"
                     }
                     className="clay-btn-orange inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white transition disabled:opacity-50 cursor-pointer"
                   >
-                    {isBookingEkart ? (
+                    {isBooking ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
                       <RefreshCw className="h-3.5 w-3.5" />
                     )}
-                    <span>{isBookingEkart ? "Pushing to Ekart..." : "Push to Ekart"}</span>
+                    <span>{isBooking ? "Pushing to Delhivery..." : "Push to Delhivery"}</span>
                   </button>
                 )}
                 <button
@@ -634,12 +634,12 @@ export default function OrderDetailPage({
               </div>
             </div>
 
-            {ekartBookingError && (
+            {bookingError && (
               <div className="flex items-start gap-2 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-800">
                 <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold">Ekart booking failed</p>
-                  <p className="text-rose-700 mt-0.5">{ekartBookingError}</p>
+                  <p className="font-bold">Delhivery booking failed</p>
+                  <p className="text-rose-700 mt-0.5">{bookingError}</p>
                 </div>
               </div>
             )}
@@ -724,7 +724,7 @@ export default function OrderDetailPage({
 
               <div className="space-y-0.5">
                 <span className="text-[10px] font-bold text-slate-400 uppercase font-mono-eyebrow">
-                  Shiprocket Reference
+                  Courier Reference
                 </span>
                 <p className="font-bold text-slate-800 text-xs truncate">
                   {order.shiprocketOrderId ? `ID: #${order.shiprocketOrderId}` : "Pending Creation"}
@@ -1169,7 +1169,7 @@ export default function OrderDetailPage({
               result.shipmentCancellation?.attempted &&
               !result.shipmentCancellation.success
             ) {
-              note += " Cancel the courier shipment in Shiprocket manually.";
+              note += " Cancel the courier shipment with the courier manually.";
             }
             showToast(note);
             fetchOrder();

@@ -1,4 +1,4 @@
-function getFallbackTrackingUrl(courier?: string | null, awb?: string | null): string {
+export function getFallbackTrackingUrl(courier?: string | null, awb?: string | null): string {
   if (!awb) return "";
   const c = String(courier || "").toLowerCase();
   if (c.includes("ekart")) return `https://app.elite.ekartlogistics.in/track/${awb}`;
@@ -6,7 +6,7 @@ function getFallbackTrackingUrl(courier?: string | null, awb?: string | null): s
   if (c.includes("shiprocket")) return `https://shiprocket.co/tracking/${awb}`;
   if (c.includes("bluedart") || c.includes("blue dart")) return "https://www.bluedart.com/tracking";
   if (c.includes("dtdc")) return "https://www.dtdc.in/tracking.asp";
-  return `https://app.elite.ekartlogistics.in/track/${awb}`;
+  return "";
 }
 
 // services/adminShippingService.ts
@@ -306,7 +306,7 @@ export const AdminShippingService = {
         const ord = orderRes.data?.data;
         if (ord) {
           const baseCreated = new Date(ord.createdAt).getTime();
-          const courier = ord.courierPartner || "Ekart Logistics";
+          const courier = ord.courierPartner || "Unassigned";
           const awb = ord.trackingNumber || `DLH-${ord.orderNumber.replace(/[^0-9]/g, "").slice(0, 10) || "8827162541"}`;
 
           return {
@@ -422,10 +422,10 @@ export const AdminShippingService = {
   },
 
   /**
-   * 4a. Push / Retry Booking Forward Shipment on Ekart
+   * 4a. Push / Retry Booking Forward Shipment with the active courier
    * POST /api/v1/admin/shipments/:id/book
    */
-  async bookEkartShipment(id: string): Promise<{
+  async bookShipment(id: string): Promise<{
     success: boolean;
     message?: string;
     isExisting?: boolean;
@@ -441,6 +441,22 @@ export const AdminShippingService = {
     const res = await apiClient.post(
       `/admin/shipments/${encodeURIComponent(id)}/book`
     );
+    return res.data;
+  },
+
+  /** Courier shipping label. GET /api/v1/admin/shipments/:id/label */
+  async getShippingLabelUrl(id: string): Promise<string> {
+    const res = await apiClient.get(`/admin/shipments/${encodeURIComponent(id)}/label`);
+    return res.data.data.url;
+  },
+
+  /** Ask the courier to collect parcels. POST /api/v1/admin/shipments/pickup-request */
+  async requestPickup(payload: {
+    pickupDate: string;
+    pickupTime: string;
+    expectedPackageCount: number;
+  }): Promise<{ success: boolean; message: string }> {
+    const res = await apiClient.post("/admin/shipments/pickup-request", payload);
     return res.data;
   },
 

@@ -39,20 +39,9 @@ import {
   AssignCourierPayload,
   UpdateShipmentStatusPayload,
 } from "@/types/admin-shipping";
-import { AdminShippingService } from "@/services/adminShippingService";
+import { AdminShippingService, getFallbackTrackingUrl } from "@/services/adminShippingService";
 import PackingSlipModal from "@/components/orders/PackingSlipModal";
 import OrderInvoiceModal from "@/components/orders/OrderInvoiceModal";
-
-const COURIER_PRESETS = [
-  "Ekart Logistics",
-  "Delhivery",
-  "Shiprocket",
-  "Blue Dart",
-  "Shadowfax",
-  "Xpressbees",
-  "DTDC",
-  "India Post",
-];
 
 const STATUS_CHOICES: { value: ShipmentStatus; label: string; desc: string }[] = [
   { value: "PACKED", label: "Packed", desc: "Warehouse pick & pack completed" },
@@ -90,7 +79,7 @@ export default function ShipmentDetailPage({
 
   // Fulfillment Form States
   const [assignForm, setAssignForm] = useState<AssignCourierPayload>({
-    courierPartner: "Ekart Logistics",
+    courierPartner: "Delhivery",
     awbNumber: "",
     estimatedDelivery: "",
     pickupLocation: "Kickat Central Warehouse, Mumbai",
@@ -108,7 +97,9 @@ export default function ShipmentDetailPage({
     notes: "",
   });
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
-  const [isBookingEkart, setIsBookingEkart] = useState(false);
+  const [isBooking, setIsBooking] = useState(false);
+  const [isPickupOpen, setIsPickupOpen] = useState(false);
+  const [isRequestingPickup, setIsRequestingPickup] = useState(false);
 
   // Auto-dismiss toast
   useEffect(() => {
@@ -147,7 +138,7 @@ export default function ShipmentDetailPage({
 
         // Prepopulate Assign Form
         setAssignForm({
-          courierPartner: shp.courierPartner && shp.courierPartner !== "Unassigned" ? shp.courierPartner : "Ekart Logistics",
+          courierPartner: shp.courierPartner && shp.courierPartner !== "Unassigned" ? shp.courierPartner : "Delhivery",
           awbNumber: shp.awbNumber || "",
           estimatedDelivery: shp.estimatedDelivery ? new Date(shp.estimatedDelivery).toISOString().slice(0, 10) : new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10),
           pickupLocation: shp.pickupLocation || "Kickat Central Warehouse, Mumbai",
@@ -201,31 +192,58 @@ export default function ShipmentDetailPage({
   };
 
   // Generate Dummy / Preset AWB
-  const handleGenerateAwb = () => {
-    const courierCode = (assignForm.courierPartner || "DLH").slice(0, 3).toUpperCase();
-    const rand = Math.floor(1000000000 + Math.random() * 9000000000);
-    setAssignForm((prev) => ({ ...prev, awbNumber: `${courierCode}-${rand}` }));
-    showToast(`Generated tracking AWB for ${assignForm.courierPartner}`, "info");
-  };
-
-  const handleBookEkart = async () => {
+  const handleBookShipment = async () => {
     if (!shipment) return;
     try {
-      setIsBookingEkart(true);
-      const res = await AdminShippingService.bookEkartShipment(shipment.id);
+      setIsBooking(true);
+      const res = await AdminShippingService.bookShipment(shipment.id);
       const awb = res?.data?.trackingNumber;
       showToast(
-        awb ? `Ekart shipment booked! AWB: ${awb}` : res?.message || "Order pushed to Ekart!",
+        awb ? `Delhivery shipment booked! AWB: ${awb}` : res?.message || "Order pushed to Delhivery!",
         "success"
       );
       await fetchData(true);
     } catch (err) {
       showToast(
-        AdminShippingService.extractErrorMessage(err, "Failed to book Ekart shipment"),
+        AdminShippingService.extractErrorMessage(err, "Failed to book Delhivery shipment"),
         "error"
       );
     } finally {
-      setIsBookingEkart(false);
+      setIsBooking(false);
+    }
+  };
+
+  const handleOpenLabel = async () => {
+    if (!shipment) return;
+    // Opened before the request so popup blockers allow it.
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    try {
+      const url = await AdminShippingService.getShippingLabelUrl(shipment.id);
+      if (tab) tab.location.href = url;
+      else window.location.href = url;
+    } catch (err) {
+      tab?.close();
+      showToast(AdminShippingService.extractErrorMessage(err, "Could not fetch the shipping label"), "error");
+    }
+  };
+
+  const handleRequestPickup = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    setIsRequestingPickup(true);
+    try {
+      const res = await AdminShippingService.requestPickup({
+        pickupDate: String(form.get("date")),
+        pickupTime: `${String(form.get("time")).slice(0, 5)}:00`,
+        expectedPackageCount: Number(form.get("count")),
+      });
+      showToast(res.message, "success");
+      setIsPickupOpen(false);
+    } catch (err) {
+      showToast(AdminShippingService.extractErrorMessage(err, "Could not request the pickup"), "error");
+    } finally {
+      setIsRequestingPickup(false);
     }
   };
 
@@ -234,8 +252,8 @@ export default function ShipmentDetailPage({
     e.preventDefault();
     if (!shipment) return;
 
-    if (!assignForm.courierPartner.trim()) {
-      showToast("Please choose a courier partner", "error");
+    if (!assignForm.awbNumber?.trim()) {
+      showToast("Enter the AWB from Delhivery One", "error");
       return;
     }
 
@@ -346,7 +364,7 @@ export default function ShipmentDetailPage({
   const hasAwb = !!shipment.awbNumber;
   const trackingUrl =
     shipment.trackingUrl ||
-    (shipment.awbNumber ? `https://app.elite.ekartlogistics.in/track/${shipment.awbNumber}` : "");
+    (shipment.awbNumber ? getFallbackTrackingUrl(shipment.courierPartner, shipment.awbNumber) : "");
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6 pb-16 w-full min-w-0 animate-fade-in">
@@ -455,7 +473,29 @@ export default function ShipmentDetailPage({
             <span>Print Packing Slip</span>
           </button>
 
-          {/* 3. Track on Ekart Logistics Portal */}
+          {hasAwb && shipment.courierPartner?.toLowerCase().includes("delhivery") && (
+            <>
+              <button type="button" onClick={handleOpenLabel} className="h-11 min-h-[44px] px-3.5 rounded-xl border border-slate-200/90 bg-white hover:bg-orange-50 text-slate-800 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 disabled:opacity-60">
+                <Printer className="h-4 w-4 text-orange-600" />
+                <span>Courier Label</span>
+              </button>
+              <button type="button" onClick={() => setIsPickupOpen((open) => !open)} aria-expanded={isPickupOpen} className="h-11 min-h-[44px] px-3.5 rounded-xl border border-slate-200/90 bg-white hover:bg-orange-50 text-slate-800 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 disabled:opacity-60">
+                <span>Request Pickup</span>
+              </button>
+            </>
+          )}
+          {isPickupOpen && (
+            <form onSubmit={handleRequestPickup} className="flex flex-wrap items-center gap-2">
+              <input name="date" type="date" required aria-label="Pickup date" className="h-11 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800" />
+              <input name="time" type="time" required defaultValue="14:00" aria-label="Pickup time" className="h-11 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800" />
+              <input name="count" type="number" min={1} max={1000} required defaultValue={1} aria-label="Number of parcels" className="h-11 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800" />
+              <button type="submit" disabled={isRequestingPickup} className="h-11 min-h-[44px] px-3.5 rounded-xl border border-slate-200/90 bg-white hover:bg-orange-50 text-slate-800 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 disabled:opacity-60">
+                {isRequestingPickup ? "Requesting..." : "Confirm Pickup"}
+              </button>
+            </form>
+          )}
+
+          {/* 3. Track on Courier Portal */}
           {trackingUrl ? (
             <a
               href={trackingUrl}
@@ -469,19 +509,19 @@ export default function ShipmentDetailPage({
             </a>
           ) : (
             <div className="flex items-center gap-2">
-              {shipment.status !== "CANCELLED" && (
+              {shipment.status !== "CANCELLED" && !hasAwb && (
                 <button
                   type="button"
-                  disabled={isBookingEkart}
-                  onClick={handleBookEkart}
+                  disabled={isBooking}
+                  onClick={handleBookShipment}
                   className="clay-btn-orange h-11 min-h-[44px] px-4 rounded-xl text-xs font-bold text-white shadow-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-60"
                 >
-                  {isBookingEkart ? (
+                  {isBooking ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <RefreshCw className="h-4 w-4" />
                   )}
-                  <span>{isBookingEkart ? "Pushing to Ekart..." : "Push to Ekart"}</span>
+                  <span>{isBooking ? "Pushing to Delhivery..." : "Push to Delhivery"}</span>
                 </button>
               )}
               <button
@@ -493,7 +533,7 @@ export default function ShipmentDetailPage({
                 className="h-11 min-h-[44px] px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-xs font-bold text-white shadow-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
-                <span>Assign Courier</span>
+                <span>Enter AWB</span>
               </button>
             </div>
           )}
@@ -607,47 +647,29 @@ export default function ShipmentDetailPage({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                     <Truck className="h-3.5 w-3.5 text-orange-600" />
-                    <span>{hasAwb ? "Reassign Courier Partner & AWB" : "Assign Courier Partner & AWB"}</span>
+                    <span>{hasAwb ? "Correct AWB" : "Enter an AWB booked in Delhivery One"}</span>
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleGenerateAwb}
-                    className="text-[11px] font-bold text-orange-600 hover:text-orange-700 inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Sparkles className="h-3 w-3" />
-                    <span>Auto-generate AWB</span>
-                  </button>
                 </div>
 
                 <form onSubmit={handleAssignSubmit} className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[10.5px] font-bold uppercase text-slate-500 font-mono-eyebrow mb-1">
-                        Courier Partner *
+                        Courier
                       </label>
-                      <select
-                        value={assignForm.courierPartner}
-                        onChange={(e) => setAssignForm((prev) => ({ ...prev, courierPartner: e.target.value }))}
-                        className="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
-                        required
-                      >
-                        {COURIER_PRESETS.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="w-full h-10 rounded-xl bg-slate-100 border border-slate-200 px-3 text-xs font-bold text-slate-800 flex items-center">{assignForm.courierPartner}</div>
                     </div>
 
                     <div>
                       <label className="block text-[10.5px] font-bold uppercase text-slate-500 font-mono-eyebrow mb-1">
-                        AWB / Tracking Number
+                        AWB / Tracking Number *
                       </label>
                       <input
                         type="text"
                         value={assignForm.awbNumber}
                         onChange={(e) => setAssignForm((prev) => ({ ...prev, awbNumber: e.target.value }))}
-                        placeholder="e.g. DLH-9928172641"
+                        required
+                        placeholder="Waybill from Delhivery One"
                         className="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs font-mono font-medium text-slate-800 outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
                       />
                     </div>
@@ -1103,7 +1125,7 @@ export default function ShipmentDetailPage({
               <span>KickAt Logistics Guarantee</span>
             </div>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              All dispatches are insured with Ekart Logistics transit coverage. Tracking updates sync every 15 minutes.
+              Tracking refreshes when this page is opened and automatically every 30 minutes.
             </p>
           </div>
         </div>

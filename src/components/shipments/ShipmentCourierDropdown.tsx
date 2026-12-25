@@ -11,11 +11,7 @@ interface ShipmentCourierDropdownProps {
 const COURIER_OPTIONS = [
   { value: "ALL", label: "All Couriers", shortLabel: "All Couriers" },
   { value: "Delhivery", label: "Delhivery", shortLabel: "Delhivery" },
-  { value: "Blue Dart", label: "Blue Dart", shortLabel: "Blue Dart" },
-  { value: "Shiprocket", label: "Shiprocket", shortLabel: "Shiprocket" },
-  { value: "Shadowfax", label: "Shadowfax", shortLabel: "Shadowfax" },
-  { value: "DTDC", label: "DTDC", shortLabel: "DTDC" },
-  { value: "Xpressbees", label: "Xpressbees", shortLabel: "Xpressbees" },
+  { value: "Ekart", label: "Ekart (old orders)", shortLabel: "Ekart" },
 ];
 
 export const ShipmentCourierDropdown: React.FC<ShipmentCourierDropdownProps> = ({

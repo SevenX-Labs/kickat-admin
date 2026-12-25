@@ -604,7 +604,7 @@ export function VariantOptionCard({
           <span className="text-xs font-bold text-slate-800">
             Shipping & Package Details
           </span>
-          <span className="text-[10px] text-slate-400 font-medium">(Required for Shiprocket fulfillment)</span>
+          <span className="text-[10px] text-slate-400 font-medium">(Required for courier delivery)</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

@@ -1706,7 +1706,7 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
                       Shipping & Package Details
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      Mandatory package specifications required for courier delivery and Shiprocket shipping.
+                      Mandatory package specifications required for courier delivery.
                     </p>
                   </div>
                   <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-orange-50 text-[#FF7A00] border border-orange-200">

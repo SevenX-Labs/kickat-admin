@@ -30,7 +30,7 @@ import {
   AdminShipmentDetail,
   ShipmentStatus,
 } from "@/types/admin-shipping";
-import { AdminShippingService } from "@/services/adminShippingService";
+import { AdminShippingService, getFallbackTrackingUrl } from "@/services/adminShippingService";
 
 interface ShipmentDetailModalProps {
   shipment: AdminShipmentItem | null;
@@ -125,7 +125,7 @@ export const ShipmentDetailModal: React.FC<ShipmentDetailModalProps> = ({
   const trackingUrl =
     detail?.trackingUrl ||
     shipment.trackingUrl ||
-    (awb ? `https://app.elite.ekartlogistics.in/track/${awb}` : "");
+    (awb ? getFallbackTrackingUrl(courier, awb) : "");
 
   const getStatusBadge = (st: ShipmentStatus) => {
     switch (st) {
@@ -251,7 +251,7 @@ export const ShipmentDetailModal: React.FC<ShipmentDetailModalProps> = ({
                 className="h-10 px-3 rounded-xl border border-orange-200 bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs"
               >
                 <ExternalLink className="h-3.5 w-3.5 text-orange-700" />
-                <span>Ekart Logistics Portal</span>
+                <span>Courier Portal</span>
               </a>
             ) : (
               <button
@@ -260,7 +260,7 @@ export const ShipmentDetailModal: React.FC<ShipmentDetailModalProps> = ({
                 className="h-10 px-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <PackageCheck className="h-3.5 w-3.5 text-indigo-700" />
-                <span>Assign Courier</span>
+                <span>Enter AWB</span>
               </button>
             )}
           </div>
@@ -277,7 +277,7 @@ export const ShipmentDetailModal: React.FC<ShipmentDetailModalProps> = ({
                   onClick={() => onOpenAssign(shipment)}
                   className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline cursor-pointer"
                 >
-                  {awb ? "Change Courier" : "Assign Courier"}
+                  {awb ? "Correct AWB" : "Enter AWB"}
                 </button>
                 <span className="text-slate-300">•</span>
                 <button

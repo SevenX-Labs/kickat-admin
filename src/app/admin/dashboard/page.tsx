@@ -1061,7 +1061,7 @@ export default function DashboardPage() {
               Recent Store Orders
             </h2>
             <p className="text-xs text-slate-400 font-medium">
-              Showing orders in {activeFilterLabel} — click any order to inspect shipping, Ekart AWB &amp; QC
+              Showing orders in {activeFilterLabel} — click any order to inspect shipping, Delhivery AWB &amp; QC
             </p>
           </div>
           <Link

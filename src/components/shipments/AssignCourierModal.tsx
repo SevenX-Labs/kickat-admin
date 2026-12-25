@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import {
   X,
   Truck,
-  Sparkles,
   Calendar,
   MapPin,
   FileText,
@@ -22,24 +21,13 @@ interface AssignCourierModalProps {
   onSuccess: () => void;
 }
 
-const COURIER_PRESETS = [
-  "Ekart Logistics",
-  "Delhivery",
-  "Shiprocket",
-  "Blue Dart",
-  "Shadowfax",
-  "Xpressbees",
-  "DTDC",
-  "India Post",
-];
-
 export const AssignCourierModal: React.FC<AssignCourierModalProps> = ({
   shipment,
   isOpen,
   onClose,
   onSuccess,
 }) => {
-  const [courierPartner, setCourierPartner] = useState("Ekart Logistics");
+  const [courierPartner, setCourierPartner] = useState("Delhivery");
   const [awbNumber, setAwbNumber] = useState("");
   const [estimatedDelivery, setEstimatedDelivery] = useState("");
   const [pickupLocation, setPickupLocation] = useState(
@@ -51,7 +39,7 @@ export const AssignCourierModal: React.FC<AssignCourierModalProps> = ({
 
   useEffect(() => {
     if (isOpen && shipment) {
-      setCourierPartner(shipment.courierPartner && shipment.courierPartner !== "Unassigned" ? shipment.courierPartner : "Ekart Logistics");
+      setCourierPartner(shipment.courierPartner && shipment.courierPartner !== "Unassigned" ? shipment.courierPartner : "Delhivery");
       setAwbNumber(shipment.awbNumber || "");
       if (shipment.estimatedDelivery) {
         setEstimatedDelivery(
@@ -68,18 +56,12 @@ export const AssignCourierModal: React.FC<AssignCourierModalProps> = ({
     }
   }, [isOpen, shipment]);
 
-  const handleAutoGenerateAwb = () => {
-    const courierCode = courierPartner.slice(0, 3).toUpperCase();
-    const rand = Math.floor(1000000000 + Math.random() * 9000000000);
-    setAwbNumber(`${courierCode}-${rand}`);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!shipment) return;
 
-    if (!courierPartner.trim()) {
-      setError("Please select or specify a courier partner.");
+    if (!awbNumber.trim()) {
+      setError("Enter the AWB from Delhivery One.");
       return;
     }
 
@@ -133,7 +115,7 @@ export const AssignCourierModal: React.FC<AssignCourierModalProps> = ({
                 id="assign-courier-title"
                 className="font-fraunces text-base font-bold text-slate-900"
               >
-                Assign Courier & AWB
+                Enter Courier AWB
               </h3>
               <p className="text-xs font-mono text-slate-500">{shipment.orderNumber}</p>
             </div>
@@ -163,56 +145,25 @@ export const AssignCourierModal: React.FC<AssignCourierModalProps> = ({
 
           {/* Courier Partner Selection */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-700 uppercase font-mono-eyebrow tracking-wider block">
-              Courier Partner *
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {COURIER_PRESETS.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setCourierPartner(preset)}
-                  className={`h-8 px-2.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 ${
-                    courierPartner === preset
-                      ? "bg-orange-600 text-white shadow-xs"
-                      : "bg-[#F8F5F1] text-slate-700 hover:bg-slate-200/60 border border-slate-200/70"
-                  }`}
-                >
-                  {preset}
-                </button>
-              ))}
-            </div>
-
-            <input
-              type="text"
-              value={courierPartner}
-              onChange={(e) => setCourierPartner(e.target.value)}
-              placeholder="Or enter custom courier partner..."
-              required
-              className="w-full h-11 min-h-[44px] rounded-xl bg-[#F8F5F1] border border-slate-200/80 px-3 text-xs font-medium text-slate-800 outline-none focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition mt-1.5"
-            />
+            <span className="text-[11px] font-bold text-slate-700 uppercase font-mono-eyebrow tracking-wider block">
+              Courier
+            </span>
+            <p className="text-xs font-bold text-slate-800">{courierPartner}</p>
           </div>
 
           {/* AWB Tracking Number */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-[11px] font-bold text-slate-700 uppercase font-mono-eyebrow tracking-wider">
-                AWB / Tracking Number
+                AWB / Tracking Number *
               </label>
-              <button
-                type="button"
-                onClick={handleAutoGenerateAwb}
-                className="text-[10.5px] font-bold text-orange-600 hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                <Sparkles className="h-3 w-3" />
-                <span>Auto-Generate</span>
-              </button>
             </div>
             <input
               type="text"
               value={awbNumber}
               onChange={(e) => setAwbNumber(e.target.value)}
-              placeholder="e.g. DLH-9928172641 (leave blank to auto-generate)"
+              required
+              placeholder="Waybill from Delhivery One"
               className="w-full h-11 min-h-[44px] rounded-xl bg-[#F8F5F1] border border-slate-200/80 px-3 text-xs font-medium text-slate-800 font-mono outline-none focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition"
             />
           </div>
@@ -278,12 +229,12 @@ export const AssignCourierModal: React.FC<AssignCourierModalProps> = ({
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Assigning Courier...</span>
+                  <span>Saving AWB...</span>
                 </>
               ) : (
                 <>
                   <Check className="h-4 w-4 stroke-[2.5]" />
-                  <span>Confirm Courier Assignment</span>
+                  <span>Save AWB</span>
                 </>
               )}
             </button>
