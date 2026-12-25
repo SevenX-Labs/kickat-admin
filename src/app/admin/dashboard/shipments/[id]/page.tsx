@@ -127,9 +127,13 @@ export default function ShipmentDetailPage({
       else setLoading(true);
       setError(null);
 
-      const [detailRes, trackingRes] = await Promise.allSettled([
-        AdminShippingService.getShipmentById(shipmentId),
+      // Tracking first: it syncs with Delhivery and can change the order status
+      // that the details request then reads.
+      const [trackingRes] = await Promise.allSettled([
         AdminShippingService.getTracking(shipmentId),
+      ]);
+      const [detailRes] = await Promise.allSettled([
+        AdminShippingService.getShipmentById(shipmentId),
       ]);
 
       if (detailRes.status === "fulfilled" && detailRes.value?.data) {

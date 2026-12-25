@@ -191,6 +191,23 @@ export default function ShipmentsPage() {
     fetchShipments();
   }, [fetchShipments]);
 
+  // Asks Delhivery for the live status of the active shipments on this page
+  // before reloading, so changes made in Delhivery One show up immediately.
+  const handleRefresh = async () => {
+    setLoading(true);
+    const active = shipments
+      .filter(
+        (s) =>
+          s.awbNumber &&
+          ["PACKED", "SHIPPED", "OUT_FOR_DELIVERY"].includes(s.status)
+      )
+      .slice(0, 25);
+    await Promise.allSettled(
+      active.map((s) => AdminShippingService.getTracking(s.id))
+    );
+    await fetchShipments();
+  };
+
   // Quick Action Handlers
   const handleOpenDetail = (shp: AdminShipmentItem) => {
     setSelectedDetailShipment(shp);
@@ -293,7 +310,7 @@ export default function ShipmentsPage() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => fetchShipments()}
+            onClick={handleRefresh}
             disabled={loading}
             className="h-11 min-h-[44px] px-3.5 rounded-xl border border-slate-200/80 bg-white hover:bg-[#FAF7F2] text-xs font-bold text-slate-700 transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
             title="Refresh Shipments"
@@ -1306,6 +1323,8 @@ export default function ShipmentsPage() {
         onClose={() => {
           setIsTrackingModalOpen(false);
           setSelectedTrackingShipment(null);
+          // Tracking may have changed the status (e.g. cancelled in Delhivery).
+          fetchShipments();
         }}
       />
 
