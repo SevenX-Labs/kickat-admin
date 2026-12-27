@@ -342,8 +342,8 @@ export default function OrderDetailPage({
             </button>
           )}
 
-          {/* Refund Button (if cancelled or paid) */}
-          {(isCancelled || order.paymentStatus === "COMPLETED") && (
+          {/* Refund Button (paid online and not refunded yet) */}
+          {order.paymentStatus === "COMPLETED" && order.paymentMethod !== "COD" && (
             <button
               onClick={() => setIsRefundModalOpen(true)}
               className="clay-button inline-flex items-center gap-1 px-2.5 py-2 text-xs font-bold text-indigo-600 hover:bg-indigo-50 transition"
@@ -1168,7 +1168,7 @@ export default function OrderDetailPage({
             if (refund?.success && refund.status === "INITIATED") {
               note += ` Refund of ₹${refund.amount} initiated.`;
             } else if (refund?.attempted && !refund.success) {
-              note += " Refund could not be initiated — process it manually.";
+              note += " The refund failed. Press Refund to try again.";
             } else if (refund?.status === "ALREADY_REFUNDED") {
               note += " A refund was already recorded for this order.";
             }
@@ -1192,7 +1192,7 @@ export default function OrderDetailPage({
           isOpen={isRefundModalOpen}
           onClose={() => setIsRefundModalOpen(false)}
           onSuccess={(data) => {
-            showToast(`Refund of ₹${data.refundAmount} processed successfully.`);
+            showToast(`Refund of ₹${data.refundAmount} sent to Razorpay.`);
             fetchOrder();
           }}
         />

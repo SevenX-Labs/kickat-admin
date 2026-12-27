@@ -36,8 +36,8 @@ export default function FailedRefundsBanner({ refreshKey }: { refreshKey?: unkno
             {refunds.length === 1 ? "1 refund failed" : `${refunds.length} refunds failed`}
           </p>
           <p>
-            The customer has not received the money. Refund the payment in the Razorpay Dashboard. This notice goes
-            away when Razorpay confirms it.
+            The customer has not received the money. Open the order and press Refund to try again. This notice goes
+            away when Razorpay accepts the refund.
           </p>
         </div>
         <ul className="divide-y divide-rose-200 border-t border-rose-200">

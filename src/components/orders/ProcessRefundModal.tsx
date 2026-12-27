@@ -24,13 +24,6 @@ const REFUND_REASONS = [
   "Other",
 ];
 
-const REFUND_METHODS = [
-  { label: "Original Payment Method (Razorpay Gateway)", value: "ORIGINAL_PAYMENT" },
-  { label: "Direct Bank Transfer / NEFT / IMPS", value: "BANK_TRANSFER" },
-  { label: "Store Credit / Pet Parent Wallet", value: "STORE_CREDIT" },
-  { label: "Cash / Manual Adjustment", value: "MANUAL_CASH" },
-];
-
 export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
   orderId,
   orderNumber,
@@ -42,7 +35,6 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
   const [refundType, setRefundType] = useState<"FULL" | "PARTIAL">("FULL");
   const [amount, setAmount] = useState<number>(grandTotal);
   const [reason, setReason] = useState(REFUND_REASONS[0]);
-  const [refundMethod, setRefundMethod] = useState("ORIGINAL_PAYMENT");
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +70,7 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
       const payload: AdminRefundOrderDto = {
         amount: numericAmount,
         reason,
-        refundMethod,
+        refundMethod: "ORIGINAL_PAYMENT",
         notes: notes.trim() || undefined,
       };
 
@@ -187,21 +179,10 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
             )}
           </div>
 
-          {/* Refund Method */}
-          <div className="space-y-1.5">
-            <label className="font-bold text-slate-700">Refund Method *</label>
-            <select
-              value={refundMethod}
-              onChange={(e) => setRefundMethod(e.target.value)}
-              className="w-full rounded-xl bg-[#F8F5F1] border border-slate-200/80 px-3 py-2.5 text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/20"
-            >
-              {REFUND_METHODS.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          <p className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-medium">
+            This sends real money through Razorpay, back to the customer&apos;s original payment method. It cannot be
+            undone, and each order can be refunded once.
+          </p>
 
           {/* Reason */}
           <div className="space-y-1.5">
@@ -226,7 +207,7 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Razorpay auto-refund initiated; ARN ref pending"
+              placeholder="Optional note"
               className="w-full rounded-xl bg-[#F8F5F1] border border-slate-200/80 p-3 text-xs font-medium text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-indigo-500/20 resize-none"
             />
           </div>
