@@ -184,23 +184,18 @@ export default function CategoriesPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
 
-  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setUploadingImage(true);
-    try {
-      const res = await AdminUploadService.uploadImage(file, "categories");
-      setFormImageUrl(res.url);
-      showToast("Category image uploaded successfully!", "success");
-    } catch (err: any) {
-      const msg = err?.message || "Failed to upload category image.";
-      showToast(msg, "error");
-    } finally {
-      setUploadingImage(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+    if (formImageState.kind === "new_file") {
+      URL.revokeObjectURL(formImageState.previewUrl);
+    }
+    const previewUrl = URL.createObjectURL(file);
+    setFormImageState({ kind: "new_file", file, previewUrl });
+    setFormImageUrl(previewUrl);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
   };
 
@@ -538,7 +533,23 @@ export default function CategoriesPage() {
     const parentId = isSubcategoryMode && modalParentId ? modalParentId : null;
 
     try {
-      const finalImageUrl = formImageUrl.trim() !== "" ? formImageUrl.trim() : null;
+      let finalImageUrl: string | null =
+        formImageUrl.trim() !== "" && !formImageUrl.startsWith("blob:")
+          ? formImageUrl.trim()
+          : null;
+
+      if (formImageState.kind === "new_file") {
+        setUploadingImage(true);
+        try {
+          const res = await AdminUploadService.uploadImage(
+            formImageState.file,
+            "categories"
+          );
+          finalImageUrl = res.url;
+        } finally {
+          setUploadingImage(false);
+        }
+      }
 
       if (editingCategory) {
         const payload: UpdateCategoryDto = {
