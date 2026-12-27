@@ -2,15 +2,6 @@
 import { isAxiosError } from "axios";
 import { apiClient } from "./api";
 
-const SUPABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL ||
-  "https://mspqduxvrypexahkkxjz.supabase.co";
-
-const SUPABASE_KEY =
-  process.env.NEXT_PUBLIC_SUPABASE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1zcHFkdXh2cnlwZXhhaGtreGp6Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTkzNjEzMiwiZXhwIjoyMTAxNTEyMTMyfQ.e9F0LhNIFfuWMsW9wH0idKDOD4yVKXJEFcjlBIBok4Y";
-
 export interface UploadResponse {
   success: boolean;
   url: string;
@@ -23,9 +14,8 @@ export interface UploadResponse {
 export const AdminUploadService = {
   /**
    * Uploads an image file for categories, products, or campaigns.
-   * First tries the backend /api/v1/admin/upload endpoint.
-   * If the backend returns a local/unreachable URL or encounters a storage error,
-   * it automatically and transparently uploads directly to Supabase Storage CDN.
+   * Only the server holds the storage key, so every upload goes through it. If the
+   * image was not stored permanently this throws a message that can be shown as is.
    */
   async uploadImage(file: File, folder = "categories"): Promise<UploadResponse> {
     // 1. Client-side MIME validation
@@ -42,87 +32,49 @@ export const AdminUploadService = {
     }
 
     // 2. Client-side size limit (0MB min, 10MB max)
-    const isProduct = folder === "products" || folder === "product";
-    const minSize = 0;
     const maxSize = 10 * 1024 * 1024;
 
     if (file.size > maxSize) {
       throw new Error(`Image size (${(file.size / (1024 * 1024)).toFixed(2)} MB) exceeds the maximum allowed limit of 10MB.`);
     }
 
-    // Attempt 1: Try backend upload API
+    const formData = new FormData();
+    formData.append("file", file);
+
+    let data: UploadResponse;
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const queryParams = `type=${folder}&minSizeMb=0&maxSizeMb=10`;
-
-      const res = await apiClient.post<{
-        success: boolean;
-        url: string;
-        filename: string;
-        size: number;
-        mimetype: string;
-        storageProvider?: string;
-      }>(`/admin/upload?${queryParams}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-        keepPageOnExpiredLogin: folder === "products",
-      });
-
-      // If backend returned a valid public CDN URL, return it
-      if (
-        res.data?.success &&
-        res.data.url &&
-        !res.data.url.includes("localhost:10000") &&
-        !res.data.url.includes("localhost:3000")
-      ) {
-        return {
-          success: true,
-          url: res.data.url,
-          filename: res.data.filename,
-          size: res.data.size,
-          mimetype: res.data.mimetype,
-          storageProvider: res.data.storageProvider || "backend",
-        };
+      const res = await apiClient.post<UploadResponse>(
+        `/admin/upload?type=${folder}&minSizeMb=0&maxSizeMb=10`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          keepPageOnExpiredLogin: folder === "products",
+        }
+      );
+      data = res.data;
+    } catch (err) {
+      // The product form has its own message for an expired login
+      if (isAxiosError(err) && err.response?.status === 401) throw err;
+      const response = isAxiosError(err) ? err.response : undefined;
+      if (!response) {
+        throw new Error(
+          "The image could not be uploaded, so nothing was saved. Check your internet connection and try again."
+        );
       }
-    } catch (backendErr) {
-      // An expired login must not go on to the direct upload below
-      if (isAxiosError(backendErr) && backendErr.response?.status === 401) throw backendErr;
-      console.warn("Backend upload failed or returned internal URL, using direct CDN storage fallback:", backendErr);
+      // The live server hides the details of its own errors, so they are worded here
+      if (response.status >= 500) {
+        throw new Error(
+          "Image storage is not working right now, so nothing was saved. Please try again. If it keeps happening, check the Supabase key on the server."
+        );
+      }
+      throw new Error(response.data?.message || "The image was not accepted, so nothing was saved.");
     }
 
-    // Attempt 2: Direct Supabase Storage CDN Upload (100% reliable fallback)
-    try {
-      const cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_").toLowerCase();
-      const fileName = `${folder}/${Date.now()}-${cleanName}`;
-
-      const directRes = await fetch(`${SUPABASE_URL}/storage/v1/object/upload/${fileName}`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          apikey: SUPABASE_KEY,
-          "Content-Type": file.type || "image/png",
-        },
-        body: file,
-      });
-
-      if (!directRes.ok) {
-        const errText = await directRes.text();
-        throw new Error(`CDN upload failed (${directRes.status}): ${errText}`);
-      }
-
-      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/upload/${fileName}`;
-      return {
-        success: true,
-        url: publicUrl,
-        filename: fileName,
-        size: file.size,
-        mimetype: file.type,
-        storageProvider: "supabase-direct",
-      };
-    } catch (fallbackErr: any) {
-      throw new Error(fallbackErr?.message || "Failed to upload image to CDN storage.");
+    // An older server may answer with its own temporary disk, which is wiped on every deploy
+    if (!data?.success || !data.url || data.storageProvider === "local") {
+      throw new Error("The image could not be stored, so nothing was saved. Please try again.");
     }
+    return data;
   },
 };
 
