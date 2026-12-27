@@ -6,6 +6,19 @@ import {
   removeStoredToken,
 } from "@/lib/auth";
 
+declare module "axios" {
+  interface AxiosRequestConfig {
+    /**
+     * On an expired login, fail the request instead of leaving for the login page, so what
+     * the admin typed stays on screen. The caller must show a message.
+     */
+    keepPageOnExpiredLogin?: boolean;
+  }
+}
+
+/** Saves may take the server up to about 30 seconds; stop waiting well after that */
+export const SAVE_REQUEST = { timeout: 60_000, keepPageOnExpiredLogin: true };
+
 export const BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://api.kickat.in/api/v1";
 
@@ -36,6 +49,10 @@ export function handleSessionExpired() {
   if (!window.location.pathname.includes("/admin/login")) {
     window.location.href = "/admin/login?session_expired=true";
   }
+}
+
+function leaveUnlessKept(request: InternalAxiosRequestConfig) {
+  if (!request.keepPageOnExpiredLogin) handleSessionExpired();
 }
 
 function attachAuthInterceptors(instance: AxiosInstance) {
@@ -71,7 +88,7 @@ function attachAuthInterceptors(instance: AxiosInstance) {
       // Do not attempt refresh on auth entrypoint errors or if already retried
       if (isAuthBypassUrl || originalRequest._retry) {
         if (!isAuthBypassUrl && originalRequest._retry) {
-          handleSessionExpired();
+          leaveUnlessKept(originalRequest);
         }
         return Promise.reject(error);
       }
@@ -97,7 +114,7 @@ function attachAuthInterceptors(instance: AxiosInstance) {
       if (!currentRefreshToken) {
         isRefreshing = false;
         processQueue(error, null);
-        handleSessionExpired();
+        leaveUnlessKept(originalRequest);
         return Promise.reject(error);
       }
 
@@ -131,7 +148,9 @@ function attachAuthInterceptors(instance: AxiosInstance) {
             // Only expire session if backend explicitly rejected refresh token with 401 or 403
             const status = refreshErr.response?.status;
             if (status === 401 || status === 403) {
-              handleSessionExpired();
+              leaveUnlessKept(originalRequest);
+              reject(error);
+              return;
             }
             reject(refreshErr);
           })

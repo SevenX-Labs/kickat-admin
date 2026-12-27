@@ -1,6 +1,6 @@
 // services/adminProductService.ts
-import { AxiosError } from "axios";
-import { apiClient } from "./api";
+import { AxiosError, isAxiosError } from "axios";
+import { apiClient, SAVE_REQUEST } from "./api";
 import {
   AdminProductsResponse,
   AdminProductItem,
@@ -43,7 +43,8 @@ export const AdminProductService = {
   ): Promise<{ success: boolean; message: string; data: AdminProductItem }> {
     const res = await apiClient.post<{ success: boolean; message: string; data: AdminProductItem }>(
       "/admin/products",
-      payload
+      payload,
+      SAVE_REQUEST
     );
     return res.data;
   },
@@ -58,7 +59,8 @@ export const AdminProductService = {
   ): Promise<{ success: boolean; message: string; data: AdminProductItem }> {
     const res = await apiClient.patch<{ success: boolean; message: string; data: AdminProductItem }>(
       `/admin/products/${encodeURIComponent(id)}`,
-      payload
+      payload,
+      SAVE_REQUEST
     );
     return res.data;
   },
@@ -88,7 +90,8 @@ export const AdminProductService = {
   ): Promise<{ success: boolean; message: string; data: any }> {
     const res = await apiClient.patch<{ success: boolean; message: string; data: any }>(
       `/admin/products/${encodeURIComponent(id)}/stock`,
-      payload
+      payload,
+      SAVE_REQUEST
     );
     return res.data;
   },
@@ -138,6 +141,23 @@ export const AdminProductService = {
       { params: { permanent } }
     );
     return res.data;
+  },
+
+  /**
+   * Explains why a save failed and whether anything was stored
+   */
+  describeSaveError(err: unknown): string {
+    const status = isAxiosError(err) ? err.response?.status : undefined;
+    if (status === 401) {
+      return "Your login has expired, so nothing was saved. Keep this page open, log in again in a new tab, then come back here and save again.";
+    }
+    if (status === 503) {
+      return "The server took too long or was not available, so nothing was saved. Please try again.";
+    }
+    if (isAxiosError(err) && (status === undefined || status >= 500)) {
+      return "We could not confirm that your changes were saved. Check your internet connection, then open the product to see whether they are there before saving again.";
+    }
+    return this.extractErrorMessage(err, "Nothing was saved. Please check all fields and try again.");
   },
 
   /**

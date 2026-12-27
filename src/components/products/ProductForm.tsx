@@ -330,6 +330,7 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
   // Validation & Submission States
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const isSavingRef = useRef(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -784,6 +785,8 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
 
   // Full form submission
   const handleSubmit = async () => {
+    // A second click can arrive before the button is drawn as disabled
+    if (isSavingRef.current) return;
     setApiError(null);
     setSuccessMessage(null);
 
@@ -796,6 +799,7 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
       }
     }
 
+    isSavingRef.current = true;
     setSubmitting(true);
     setSubmitStatusText("Preparing product data...");
 
@@ -1015,6 +1019,7 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
 
         await AdminProductService.createProduct(createPayload);
         setSuccessMessage("Product created successfully!");
+        setSubmitStatusText("Saved");
         for (const blobUrl of pendingFilesRef.current.keys()) {
           if (blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl);
         }
@@ -1059,6 +1064,7 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
 
         await AdminProductService.updateProduct(initialProduct.id, updatePayload);
         setSuccessMessage("Product updated successfully!");
+        setSubmitStatusText("Saved");
         for (const blobUrl of pendingFilesRef.current.keys()) {
           if (blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl);
         }
@@ -1068,13 +1074,10 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
         }, 1200);
       }
     } catch (err: unknown) {
-      const msg = AdminProductService.extractErrorMessage(
-        err,
-        "Failed to save product. Please check all fields and try again."
-      );
-      setApiError(msg);
+      setApiError(AdminProductService.describeSaveError(err));
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } finally {
+      // After a successful save the button stays off until the product list opens
+      isSavingRef.current = false;
       setSubmitting(false);
       setSubmitStatusText("");
     }

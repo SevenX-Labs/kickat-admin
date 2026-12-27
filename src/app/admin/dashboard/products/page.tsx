@@ -161,7 +161,8 @@ export default function ProductsPage() {
 
   const showToast = useCallback((message: string, type: "success" | "error" | "info" = "success") => {
     setToast({ message, type });
-    setTimeout(() => setToast(null), 3800);
+    // Error messages say what to do next, so leave time to read them
+    setTimeout(() => setToast(null), type === "error" ? 10000 : 3800);
   }, []);
 
   // Read category query param from URL on initial client load
@@ -316,7 +317,7 @@ export default function ProductsPage() {
       setStockModalProduct(null);
       fetchProducts(false);
     } catch (err) {
-      showToast(AdminProductService.extractErrorMessage(err, "Failed to update stock"), "error");
+      showToast(AdminProductService.describeSaveError(err), "error");
     } finally {
       setUpdatingStock(false);
     }

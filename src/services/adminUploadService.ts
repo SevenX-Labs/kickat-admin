@@ -1,4 +1,5 @@
 // services/adminUploadService.ts
+import { isAxiosError } from "axios";
 import { apiClient } from "./api";
 
 const SUPABASE_URL =
@@ -65,6 +66,7 @@ export const AdminUploadService = {
         storageProvider?: string;
       }>(`/admin/upload?${queryParams}`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
+        keepPageOnExpiredLogin: folder === "products",
       });
 
       // If backend returned a valid public CDN URL, return it
@@ -84,6 +86,8 @@ export const AdminUploadService = {
         };
       }
     } catch (backendErr) {
+      // An expired login must not go on to the direct upload below
+      if (isAxiosError(backendErr) && backendErr.response?.status === 401) throw backendErr;
       console.warn("Backend upload failed or returned internal URL, using direct CDN storage fallback:", backendErr);
     }
 
