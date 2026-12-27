@@ -25,6 +25,7 @@ import {
 import Link from "next/link";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { DashboardSkeleton } from "@/components/ui/Skeleton";
+import FailedRefundsBanner from "@/components/orders/FailedRefundsBanner";
 import AdminDashboardService from "@/services/adminDashboardService";
 import {
   DashboardPeriod,
@@ -392,6 +393,8 @@ export default function DashboardPage() {
           </button>
         </div>
       )}
+
+      <FailedRefundsBanner refreshKey={data} />
 
       {/* =========================================================
           1. COMMAND HEADER WITH QUICK FILTERS & CALENDAR DATE RANGE

@@ -962,13 +962,20 @@ export default function OrderDetailPage({
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-slate-800">₹{audit.amount.toLocaleString("en-IN")}</span>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">
-                              {audit.status}
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
+                                audit.status === "FAILED"
+                                  ? "bg-rose-600 text-white border-rose-600"
+                                  : "bg-indigo-50 text-indigo-700 border-indigo-200"
+                              }`}
+                            >
+                              {audit.status === "FAILED" ? "Refund failed" : audit.status}
                             </span>
                             <span className="text-[10.5px] text-slate-500">{audit.provider} • {audit.refundMethod}</span>
                           </div>
                           <p className="text-[10.5px] text-slate-500">
                             Initiated: {new Date(audit.initiatedAt).toLocaleString("en-IN")}
+                            {audit.failedAt && ` • Failed: ${new Date(audit.failedAt).toLocaleString("en-IN")}`}
                             {audit.completedAt && ` • Completed: ${new Date(audit.completedAt).toLocaleString("en-IN")}`}
                             {(audit.providerRefundId || audit.transactionReference) && ` • Ref: ${audit.providerRefundId || audit.transactionReference}`}
                           </p>

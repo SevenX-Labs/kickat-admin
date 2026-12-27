@@ -7,6 +7,7 @@ import {
   RecentOrdersQueryParams,
   TopCategoriesQueryParams,
   LowStockQueryParams,
+  FailedRefund,
   UnifiedDashboardResponse,
   DashboardStatsResponse,
   SalesChartResponse,
@@ -407,6 +408,17 @@ export const AdminDashboardService = {
     }
 
     return this.getSalesTargets();
+  },
+
+  /**
+   * Refunds that failed and still need a person
+   * GET /api/v1/admin/dashboard/failed-refunds
+   */
+  async getFailedRefunds(): Promise<FailedRefund[]> {
+    const res = await apiClient.get<{ data: FailedRefund[] }>(
+      "/admin/dashboard/failed-refunds"
+    );
+    return res.data?.data ?? [];
   },
 
   /**

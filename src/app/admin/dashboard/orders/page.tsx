@@ -33,6 +33,7 @@ import {
 } from "@/types/admin-order";
 import { AdminOrderService } from "@/services/adminOrderService";
 import { TableListSkeleton } from "@/components/ui/Skeleton";
+import FailedRefundsBanner from "@/components/orders/FailedRefundsBanner";
 import OrderFilterSheet from "@/components/orders/OrderFilterSheet";
 import OrderSortDropdown from "@/components/orders/OrderSortDropdown";
 import OrderPaymentDropdown from "@/components/orders/OrderPaymentDropdown";
@@ -331,6 +332,8 @@ export default function OrdersPage() {
           <span className="text-slate-100">{toastMessage.text}</span>
         </div>
       )}
+
+      <FailedRefundsBanner refreshKey={orders} />
 
       {/* Header Bar */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between min-w-0">

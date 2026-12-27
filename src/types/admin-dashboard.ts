@@ -285,3 +285,12 @@ export interface LowStockQueryParams {
   limit?: number;
   page?: number;
 }
+
+/** A paid order whose refund failed: GET /admin/dashboard/failed-refunds */
+export interface FailedRefund {
+  orderId: string;
+  orderNumber: string;
+  amount: number;
+  reason: string | null;
+  failedAt: string | null;
+}
