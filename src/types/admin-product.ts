@@ -138,6 +138,7 @@ export interface AdminProductItem {
   faqs?: ProductFaqItem[] | null;
   isTrending: boolean;
   isBestSeller: boolean;
+  isReturnable?: boolean;
   rating: number;
   category?: {
     id: string;
@@ -198,6 +199,7 @@ export interface ProductListParams {
   lowStockThreshold?: number;
   isTrending?: boolean;
   isBestSeller?: boolean;
+  isReturnable?: boolean;
   sort?: AdminProductSortEnum;
 }
 
@@ -219,6 +221,7 @@ export interface CreateProductDto {
   status?: ProductStatus;
   isTrending?: boolean;
   isBestSeller?: boolean;
+  isReturnable?: boolean;
   seoTitle?: string | null;
   seoDescription?: string | null;
   shippingWeightKg?: number | null;

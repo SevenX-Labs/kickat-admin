@@ -116,6 +116,9 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
   const [isBestSeller, setIsBestSeller] = useState(
     Boolean(initialProduct?.isBestSeller)
   );
+  const [isReturnable, setIsReturnable] = useState(
+    initialProduct?.isReturnable !== false
+  );
 
   // Form State - Step 2: Photos
   const [images, setImages] = useState<string[]>(() =>
@@ -992,6 +995,7 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
           status,
           isTrending,
           isBestSeller,
+          isReturnable,
           price: effectivePrice,
           discountPrice: effectiveDiscountPrice,
           vipPrice: effectiveVipPrice,
@@ -1037,6 +1041,7 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
           status,
           isTrending,
           isBestSeller,
+          isReturnable,
           price: effectivePrice,
           discountPrice: effectiveDiscountPrice,
           vipPrice: effectiveVipPrice,
@@ -1398,6 +1403,19 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
                   <div>
                     <span className="text-xs font-bold text-slate-800 block">Best Seller Badge</span>
                     <span className="text-[11px] text-slate-400">Highlight with gold badge</span>
+                  </div>
+                </label>
+
+                <label className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={isReturnable}
+                    onChange={(e) => setIsReturnable(e.target.checked)}
+                    className="h-4 w-4 rounded accent-[#FF7A00]"
+                  />
+                  <div>
+                    <span className="text-xs font-bold text-slate-800 block">Returnable Product</span>
+                    <span className="text-[11px] text-slate-400">Uncheck for food, treats, shampoo & liquids</span>
                   </div>
                 </label>
               </div>
