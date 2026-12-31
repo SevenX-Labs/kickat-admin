@@ -38,6 +38,7 @@ export interface AdminBanner {
   buttonText: string;
   imageUrl: string | null;
   mobileImageUrl: string | null;
+  mobileImageMissing?: boolean;
   imageAlt: string;
   textAlign: BannerTextAlign;
   textTone: BannerTextTone;
@@ -73,15 +74,39 @@ export interface BannerPayload {
   isActive: boolean;
 }
 
+export const BANNER_IMAGE_SPECS = {
+  desktop: {
+    label: "Desktop Image",
+    aspect: 3 / 1,
+    aspectLabel: "3:1",
+    recommendedW: 1920,
+    recommendedH: 640,
+    minW: 1440,
+    minH: 480,
+  },
+  mobile: {
+    label: "Mobile Image",
+    aspect: 4 / 3,
+    aspectLabel: "4:3",
+    recommendedW: 1080,
+    recommendedH: 810,
+    minW: 720,
+    minH: 540,
+  },
+} as const;
+
+export type BannerCropSlot = keyof typeof BANNER_IMAGE_SPECS;
+
 const ALLOWED_TYPES = [
   "image/jpeg",
   "image/jpg",
   "image/png",
   "image/webp",
-  "image/gif",
-  "image/svg+xml",
 ];
-const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_BYTES = 8 * 1024 * 1024; // Pre-crop limit; exported WebP is well under 4 MB.
+
+export const BANNER_MAX_SOURCE_BYTES = MAX_BYTES;
+export const BANNER_ALLOWED_SOURCE_TYPES = ALLOWED_TYPES;
 
 export const AdminBannersService = {
   async list() {
@@ -141,10 +166,10 @@ export const AdminBannersService = {
 
   async uploadBannerImage(file: File): Promise<string> {
     if (!ALLOWED_TYPES.includes(file.type)) {
-      throw new Error("Only JPEG, PNG, WebP, GIF, or SVG images are allowed.");
+      throw new Error("Only JPEG, PNG, or WebP images are allowed.");
     }
-    if (file.size > MAX_BYTES) {
-      throw new Error("Image must be 4 MB or smaller.");
+    if (file.size > 4 * 1024 * 1024) {
+      throw new Error("Cropped image must be 4 MB or smaller.");
     }
     const form = new FormData();
     form.append("file", file);
