@@ -35,6 +35,7 @@ export const SIDEBAR_NAV_SECTIONS: NavSection[] = [
   {
     title: "Marketing & Content",
     items: [
+      { label: "Banners", href: "/admin/dashboard/banners", icon: "ImageIcon" },
       { label: "Coupons", href: "/admin/dashboard/coupons", icon: "TicketPercent" },
       { label: "Campaigns", href: "/admin/dashboard/campaigns", icon: "Megaphone" },
       { label: "Blogs", href: "/admin/dashboard/blogs", icon: "FileText" },
@@ -60,6 +61,7 @@ export const NAVIGATION_ITEMS: NavItem[] = [
   { label: "Orders", href: "/admin/dashboard/orders", icon: "ShoppingBag" },
   { label: "Shipments", href: "/admin/dashboard/shipments", icon: "Truck" },
   { label: "Reviews", href: "/admin/dashboard/reviews", icon: "Star" },
+  { label: "Banners", href: "/admin/dashboard/banners", icon: "ImageIcon" },
   { label: "Coupons", href: "/admin/dashboard/coupons", icon: "TicketPercent" },
   { label: "Campaigns", href: "/admin/dashboard/campaigns", icon: "Megaphone" },
   { label: "Blogs", href: "/admin/dashboard/blogs", icon: "FileText" },
