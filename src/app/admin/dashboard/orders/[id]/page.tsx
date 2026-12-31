@@ -678,7 +678,11 @@ export default function OrderDetailPage({
 
               {order.discount !== undefined && order.discount > 0 && (
                 <div className="flex items-center justify-between text-emerald-600">
-                  <span>Promo / Coupon Discount</span>
+                  <span>
+                    {(order as any).couponCode
+                      ? `Coupon (${(order as any).couponCode})`
+                      : "Promo / Coupon Discount"}
+                  </span>
                   <span className="font-bold">-₹{order.discount.toLocaleString("en-IN")}</span>
                 </div>
               )}
