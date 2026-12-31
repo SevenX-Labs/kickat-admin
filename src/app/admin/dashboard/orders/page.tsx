@@ -655,7 +655,8 @@ export default function OrdersPage() {
                     : "bg-amber-200/70 text-amber-900"
                 }`}
               >
-                {(summary.cancellationInProgressCount || 0) + (summary.cancellationFailedCount || 0)}
+                {summary.cancellationAttentionCount ??
+                  (summary.cancellationInProgressCount || 0) + (summary.cancellationFailedCount || 0)}
               </span>
             )}
           </button>

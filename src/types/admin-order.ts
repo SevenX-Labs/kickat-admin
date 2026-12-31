@@ -126,6 +126,7 @@ export interface AdminOrderSummary {
   cancellationInProgressCount?: number;
   cancellationFailedCount?: number;
   refundFailedCount?: number;
+  cancellationAttentionCount?: number;
 }
 
 export interface AdminOrderPagination {
