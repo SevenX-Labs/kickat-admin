@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
+  Check,
   Image as ImageIcon,
   TicketPercent,
   Upload,
@@ -79,7 +80,6 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
   const [subtext, setSubtext] = useState("");
   const [buttonText, setButtonText] = useState("Shop Now");
   const [imageUrl, setImageUrl] = useState("");
-  const [mobileImageUrl, setMobileImageUrl] = useState("");
   const [imageAlt, setImageAlt] = useState("");
   const [textAlign, setTextAlign] = useState<BannerTextAlign>("LEFT");
   const [textTone, setTextTone] = useState<BannerTextTone>("LIGHT");
@@ -89,7 +89,9 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
   const [endsAt, setEndsAt] = useState(defaultEndIst());
   const [order, setOrder] = useState("0");
   const [isActive, setIsActive] = useState(false);
-  const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -109,8 +111,7 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
       setHeading(banner.heading || "");
       setSubtext(banner.subtext || "");
       setButtonText(banner.buttonText || "Shop Now");
-      setImageUrl(banner.imageUrl || "");
-      setMobileImageUrl(banner.mobileImageUrl || "");
+      setImageUrl(banner.imageUrl || banner.mobileImageUrl || "");
       setImageAlt(banner.imageAlt || "");
       setTextAlign(banner.textAlign || "LEFT");
       setTextTone(banner.textTone || "LIGHT");
@@ -120,6 +121,7 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
       setEndsAt(toIstInput(banner.endsAt) || defaultEndIst());
       setOrder(String(banner.order ?? 0));
       setIsActive(Boolean(banner.isActive));
+      setCopiedUrl(false);
     } else {
       setStep("TYPE");
       setBannerKind("COUPON");
@@ -130,7 +132,6 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
       setSubtext("");
       setButtonText("Shop Now");
       setImageUrl("");
-      setMobileImageUrl("");
       setImageAlt("");
       setTextAlign("LEFT");
       setTextTone("LIGHT");
@@ -140,6 +141,7 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
       setEndsAt(defaultEndIst());
       setOrder("0");
       setIsActive(false);
+      setCopiedUrl(false);
     }
   }, [open, banner]);
 
@@ -176,19 +178,54 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
         ? "bg-gradient-to-br from-[#111c24] to-[#223b4c] text-white"
         : "bg-gradient-to-br from-[#f99205] to-[#d95a00] text-white";
 
-  const handleUpload = async (file: File | undefined, slot: "desktop" | "mobile") => {
+  const handleUpload = async (file: File | undefined) => {
     if (!file) return;
     setError(null);
-    setUploadingSlot(slot);
+    setUploading(true);
     try {
       const url = await AdminBannersService.uploadBannerImage(file);
-      if (slot === "desktop") setImageUrl(url);
-      else setMobileImageUrl(url);
+      setImageUrl(url);
+      setCopiedUrl(false);
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || "Image upload failed.");
     } finally {
-      setUploadingSlot(null);
+      setUploading(false);
     }
+  };
+
+  const handleCopyUrl = async () => {
+    const trimmed = imageUrl.trim();
+    if (!trimmed) return;
+    try {
+      await navigator.clipboard.writeText(trimmed);
+      setCopiedUrl(true);
+      setTimeout(() => setCopiedUrl(false), 2000);
+    } catch {
+      setError("Could not copy URL. Please select and copy it manually.");
+    }
+  };
+
+  const handleModalPaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    if (step !== "FORM") return;
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of Array.from(items)) {
+      if (item.type.startsWith("image/")) {
+        const pastedFile = item.getAsFile();
+        if (pastedFile) {
+          e.preventDefault();
+          void handleUpload(pastedFile);
+          return;
+        }
+      }
+    }
+  };
+
+  const handleDropFile = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragOver(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (file) void handleUpload(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -211,17 +248,17 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
       setError("Link must start with / (internal KickAt page) or https://");
       return;
     }
+    if (imageUrl.trim() && !isSafeLinkClient(imageUrl)) {
+      setError("Image URL must start with https:// or /");
+      return;
+    }
     if (bannerKind === "COUPON" && !couponId) {
       setError("Select a coupon to link to this banner.");
       return;
     }
     if (bannerKind === "IMAGE") {
       if (!imageUrl.trim()) {
-        setError("Upload a desktop image (recommended 1440×320px).");
-        return;
-      }
-      if (!mobileImageUrl.trim()) {
-        setError("Upload a mobile image (recommended 750×360px).");
+        setError("Upload a banner image or paste an image URL.");
         return;
       }
       if (imageAlt.trim().length < 2) {
@@ -239,7 +276,8 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
       subtext: bannerKind === "IMAGE" ? subtext.trim() || null : null,
       buttonText: buttonText.trim() || null,
       imageUrl: imageUrl.trim() || null,
-      mobileImageUrl: bannerKind === "IMAGE" ? mobileImageUrl.trim() || null : null,
+      // Single-image mode: one responsive image serves desktop, tablet & mobile.
+      mobileImageUrl: null,
       imageAlt: imageAlt.trim() || null,
       textAlign,
       textTone,
@@ -263,7 +301,10 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#2A241E]/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-50 bg-[#2A241E]/45 backdrop-blur-xs flex items-center justify-center p-4"
+      onPaste={handleModalPaste}
+    >
       <div className="w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-white rounded-3xl border border-slate-200 shadow-2xl">
         <div className="sticky top-0 bg-white px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
           <div className="flex items-center gap-2">
@@ -321,7 +362,7 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
               <ImageIcon className="h-8 w-8 text-slate-700" />
               <h3 className="text-base font-extrabold text-[#2A241E]">Image Banner</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Upload desktop &amp; mobile images (auto-optimized to WebP/AVIF). Add optional overlay text or use &ldquo;Image only&rdquo; mode.
+                Upload one image — auto-adapts for desktop, tablet &amp; mobile (WebP/AVIF + drag/drop or copy/paste URL). Add optional text or use &ldquo;Image only&rdquo; mode.
               </p>
             </button>
           </div>
@@ -370,9 +411,16 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
                   ) : (
                     <div className="relative rounded-2xl overflow-hidden bg-slate-200 h-[126px]">
                       {imageUrl ? (
-                        <img src={imageUrl} alt="desktop preview" className="w-full h-full object-cover" />
+                        imageOnly ? (
+                          <>
+                            <img src={imageUrl} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-90" />
+                            <img src={imageUrl} alt="desktop preview" className="relative z-[1] w-full h-full object-contain" />
+                          </>
+                        ) : (
+                          <img src={imageUrl} alt="desktop preview" className="w-full h-full object-cover" />
+                        )
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs text-slate-500">Upload desktop image (1440×320px)</div>
+                        <div className="w-full h-full flex items-center justify-center text-xs text-slate-500">Upload or paste banner image (1440×320px)</div>
                       )}
                       {!imageOnly && (heading || subtext || buttonText) && (
                         <div
@@ -407,10 +455,17 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
                     </div>
                   ) : (
                     <div className="relative rounded-2xl overflow-hidden bg-slate-200 h-[116px]">
-                      {mobileImageUrl || imageUrl ? (
-                        <img src={mobileImageUrl || imageUrl} alt="mobile preview" className="w-full h-full object-cover" />
+                      {imageUrl ? (
+                        imageOnly ? (
+                          <>
+                            <img src={imageUrl} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-90" />
+                            <img src={imageUrl} alt="mobile preview" className="relative z-[1] w-full h-full object-contain" />
+                          </>
+                        ) : (
+                          <img src={imageUrl} alt="mobile preview" className="w-full h-full object-cover" />
+                        )
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-[10px] text-slate-500 text-center px-2">Mobile image (750×360px)</div>
+                        <div className="w-full h-full flex items-center justify-center text-[10px] text-slate-500 text-center px-2">Auto-fits from same image</div>
                       )}
                       {!imageOnly && heading && (
                         <div className={`absolute inset-0 flex flex-col justify-center px-3 ${textTone === "DARK" ? "bg-white/65 text-[#111c24]" : "bg-[#111c24]/50 text-white"}`}>
@@ -515,40 +570,115 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
                   </label>
                 </div>
 
-                <div className="space-y-1.5">
-                  <span className="text-xs font-bold text-slate-700">Optional Product or Pet Image (480×480px, max 4 MB)</span>
-                  <div className="flex items-center gap-3">
+                <div className="space-y-2">
+                  <span className="text-xs font-bold text-slate-700">
+                    Optional Product or Pet Image (480×480px, max 4 MB — upload, paste image with Ctrl+V, or paste URL)
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
                     <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-100">
-                      <Upload className="h-3.5 w-3.5" />
-                      {uploadingSlot === "desktop" ? "Uploading..." : "Upload Image"}
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => void handleUpload(e.target.files?.[0], "desktop")} />
+                      <Upload className="h-3.5 w-3.5 text-orange-500" />
+                      {uploading ? "Uploading..." : imageUrl ? "Replace Image" : "Upload Image"}
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => void handleUpload(e.target.files?.[0])} />
                     </label>
+                    <input
+                      type="text"
+                      value={imageUrl}
+                      onChange={(e) => { setImageUrl(e.target.value); setCopiedUrl(false); }}
+                      placeholder="https://... (or paste image URL here)"
+                      className="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:border-orange-500"
+                    />
                     {imageUrl && (
-                      <button type="button" onClick={() => setImageUrl("")} className="text-xs font-bold text-rose-600">
-                        Remove
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyUrl()}
+                          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
+                            copiedUrl
+                              ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                          }`}
+                        >
+                          {copiedUrl ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                          {copiedUrl ? "Copied!" : "Copy URL"}
+                        </button>
+                        <button type="button" onClick={() => { setImageUrl(""); setCopiedUrl(false); }} className="text-xs font-bold text-rose-600 px-2">
+                          Remove
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>
               </>
             ) : (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <span className="text-xs font-bold text-slate-700">Desktop Image * (1440×320px, max 4 MB)</span>
-                    <label className="flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer hover:border-orange-400">
-                      <Upload className="h-4 w-4 text-orange-500" />
-                      {uploadingSlot === "desktop" ? "Optimizing to WebP/AVIF..." : imageUrl ? "Replace Desktop Image" : "Upload Desktop Image"}
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => void handleUpload(e.target.files?.[0], "desktop")} />
-                    </label>
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-700">
+                      Banner Image * (1440×320px recommended, max 4 MB)
+                    </span>
+                    <span className="text-[11px] font-medium text-slate-500">
+                      One image auto-adapts for desktop, tablet &amp; mobile
+                    </span>
                   </div>
-                  <div className="space-y-1.5">
-                    <span className="text-xs font-bold text-slate-700">Mobile Image * (750×360px, max 4 MB)</span>
-                    <label className="flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer hover:border-orange-400">
-                      <Upload className="h-4 w-4 text-orange-500" />
-                      {uploadingSlot === "mobile" ? "Optimizing to WebP/AVIF..." : mobileImageUrl ? "Replace Mobile Image" : "Upload Mobile Image"}
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => void handleUpload(e.target.files?.[0], "mobile")} />
-                    </label>
+
+                  <div
+                    onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                    onDragLeave={() => setDragOver(false)}
+                    onDrop={handleDropFile}
+                    className={`rounded-2xl border-2 border-dashed p-3.5 transition-colors ${
+                      dragOver
+                        ? "border-orange-500 bg-orange-50"
+                        : "border-slate-300 bg-slate-50/70"
+                    }`}
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                      <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer hover:border-orange-400 shrink-0 shadow-xs">
+                        <Upload className="h-4 w-4 text-orange-500" />
+                        {uploading ? "Optimizing to WebP/AVIF..." : imageUrl ? "Replace Image" : "Upload Image"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => void handleUpload(e.target.files?.[0])}
+                        />
+                      </label>
+                      <span className="text-[11px] text-slate-500 leading-snug">
+                        Click to upload, drag &amp; drop here, or press <strong>Ctrl+V</strong> to paste an image directly — or paste an image URL below.
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        value={imageUrl}
+                        onChange={(e) => { setImageUrl(e.target.value); setCopiedUrl(false); }}
+                        placeholder="Image URL appears here after upload — or paste an https:// URL"
+                        className="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono text-slate-700 focus:outline-none focus:border-orange-500"
+                      />
+                      {imageUrl && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => void handleCopyUrl()}
+                            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-colors shrink-0 ${
+                              copiedUrl
+                                ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                            }`}
+                          >
+                            {copiedUrl ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                            {copiedUrl ? "Copied!" : "Copy URL"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { setImageUrl(""); setCopiedUrl(false); }}
+                            className="px-2.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 shrink-0"
+                          >
+                            Remove
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -637,7 +767,7 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
               <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">
                 Cancel
               </button>
-              <button type="submit" disabled={saving || uploadingSlot !== null} className="px-5 py-2.5 rounded-xl bg-orange-500 text-white text-xs font-bold hover:bg-orange-600 disabled:opacity-60">
+              <button type="submit" disabled={saving || uploading} className="px-5 py-2.5 rounded-xl bg-orange-500 text-white text-xs font-bold hover:bg-orange-600 disabled:opacity-60">
                 {saving ? "Saving..." : banner ? "Save Changes" : "Create Banner"}
               </button>
             </div>
