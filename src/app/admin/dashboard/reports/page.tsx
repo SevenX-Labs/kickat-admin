@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { AdminReportService } from "../../../../services/adminReportService";
+import KickCoinsReportCard from "@/components/kickcoins/KickCoinsReportCard";
 
 export default function ReportsPage() {
   const [timeRange, setTimeRange] = useState("Last 30 Days");
@@ -490,6 +491,7 @@ export default function ReportsPage() {
               </div>
             </div>
           </div>
+          <KickCoinsReportCard />
         </>
       )}
 

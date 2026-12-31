@@ -32,6 +32,7 @@ import {
 import Link from "next/link";
 import { useState, useEffect, use, useCallback } from "react";
 import { AdminCustomerService } from "@/services/adminCustomerService";
+import CustomerKickCoinsCard from "@/components/kickcoins/CustomerKickCoinsCard";
 import { 
   AdminCustomerDetail, 
   CustomerOrderHistoryItem,
@@ -779,6 +780,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
           </div>
         </div>
       )}
+      <CustomerKickCoinsCard customerId={customerId} />
     </div>
   );
 }

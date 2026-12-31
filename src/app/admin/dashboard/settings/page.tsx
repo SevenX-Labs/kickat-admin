@@ -26,7 +26,9 @@ import {
   MessageSquare,
   Share2,
   Link as LinkIcon,
+  Coins,
 } from "lucide-react";
+import KickCoinsSettingsPanel from "@/components/kickcoins/KickCoinsSettingsPanel";
 import { useState, useEffect, useCallback } from "react";
 import {
   AdminSettingsService,
@@ -35,7 +37,7 @@ import {
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<
-    "all" | "general" | "manufacturing" | "payment" | "tax" | "delivery" | "security"
+    "all" | "general" | "manufacturing" | "payment" | "tax" | "delivery" | "kickcoins" | "security"
   >("all");
 
   const [loading, setLoading] = useState(true);
@@ -422,7 +424,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Navigation Tabs - Responsive Grid without horizontal scrolling */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 sm:gap-2 p-1.5 sm:p-2 bg-slate-100/90 rounded-2xl border border-slate-200/70 text-xs font-bold shadow-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5 sm:gap-2 p-1.5 sm:p-2 bg-slate-100/90 rounded-2xl border border-slate-200/70 text-xs font-bold shadow-xs">
         {[
           { id: "all", label: "All", icon: Globe },
           { id: "general", label: "General", icon: Building2 },
@@ -430,6 +432,7 @@ export default function SettingsPage() {
           { id: "payment", label: "Payments", icon: CreditCard },
           { id: "tax", label: "Taxes", icon: Receipt },
           { id: "delivery", label: "Shipping", icon: Truck },
+          { id: "kickcoins", label: "KickCoins", icon: Coins },
           { id: "security", label: "Security", icon: ShieldCheck },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -1205,7 +1208,7 @@ export default function SettingsPage() {
           )}
 
           {/* Save Bar */}
-          {(activeTab === "all" || activeTab !== "security") && (
+          {(activeTab === "all" || (activeTab !== "security" && activeTab !== "kickcoins")) && (
             <div className="pt-2 flex justify-end">
               <button
                 type="submit"
@@ -1227,6 +1230,11 @@ export default function SettingsPage() {
             </div>
           )}
         </form>
+      )}
+
+      {/* SECTION 4.5: KICKCOINS & SCRATCH CARDS */}
+      {(activeTab === "all" || activeTab === "kickcoins") && (
+        <KickCoinsSettingsPanel />
       )}
 
       {/* SECTION 5: SECURITY & ADMIN PASSWORD CHANGE */}
