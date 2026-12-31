@@ -70,6 +70,17 @@ export const AdminOrderService = {
   },
 
   /**
+   * 4b. Safely retry a pending/failed courier cancellation or RTO recall
+   * POST /api/v1/admin/orders/:id/retry-cancellation
+   */
+  async retryCancellation(id: string): Promise<AdminCancelOrderResult> {
+    const res = await apiClient.post<AdminCancelOrderResult>(
+      `/admin/orders/${encodeURIComponent(id)}/retry-cancellation`
+    );
+    return res.data;
+  },
+
+  /**
    * 5. Process Full or Partial Refund
    * POST /api/v1/admin/orders/:id/refund
    */

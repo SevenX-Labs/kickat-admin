@@ -8,6 +8,7 @@ import { AdminOrderService } from "@/services/adminOrderService";
 interface CancelOrderModalProps {
   orderId: string;
   orderNumber: string;
+  currentStatus?: string;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (result: AdminCancelOrderResult) => void;
@@ -29,6 +30,7 @@ const CANCEL_REASONS = [
 export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
   orderId,
   orderNumber,
+  currentStatus,
   isOpen,
   onClose,
   onSuccess,
@@ -44,6 +46,11 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
   if (!isOpen) return null;
 
   const isPaid = paymentStatus === "COMPLETED";
+  const isInTransit =
+    currentStatus === "SHIPPED" ||
+    currentStatus === "OUT_FOR_DELIVERY" ||
+    currentStatus === "RTO_INITIATED" ||
+    currentStatus === "RTO_IN_TRANSIT";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,17 +108,28 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
         <div className="p-3 bg-amber-50 border border-amber-200/80 rounded-2xl flex items-start gap-2.5 text-amber-800 text-xs">
           <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
           <div>
-            <span className="font-bold">Important Notice:</span> Cancelling this order will permanently stop fulfillment and cancel the courier shipment.
-            {isPaid ? (
+            <span className="font-bold">Important Notice:</span>{" "}
+            {isInTransit ? (
               <>
-                {" "}This order is paid, so a refund of{" "}
-                <span className="font-bold">
-                  {grandTotal != null ? `₹${grandTotal}` : "the order total"}
-                </span>{" "}
-                will be initiated to the customer automatically.
+                This parcel is already with the courier ({currentStatus}). Cancellation will be saved as{" "}
+                <span className="font-bold">Cancellation started</span> and we will ask the courier to return it.{" "}
+                <span className="font-bold">Stock will NOT be restored and no refund will be sent until the parcel returns (RTO_DELIVERED).</span>
               </>
             ) : (
-              " No payment has been captured, so no refund is needed."
+              <>
+                We will cancel the courier booking <span className="font-bold">first</span>. Only after the courier confirms will the order be marked CANCELLED and inventory restored once. If the courier fails or times out, nothing is cancelled or refunded yet and the system will retry safely.
+                {isPaid ? (
+                  <>
+                    {" "}Since this order is paid, a refund of{" "}
+                    <span className="font-bold">
+                      {grandTotal != null ? `₹${grandTotal}` : "the order total"}
+                    </span>{" "}
+                    will be initiated once after confirmation.
+                  </>
+                ) : (
+                  " No payment has been captured, so no refund is needed."
+                )}
+              </>
             )}
           </div>
         </div>

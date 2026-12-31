@@ -86,6 +86,7 @@ export default function OrderDetailPage({
   // Manual Delhivery push state
   const [isBooking, setIsBooking] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
+  const [isRetryingCancel, setIsRetryingCancel] = useState(false);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -145,6 +146,11 @@ export default function OrderDetailPage({
       case "RETURN_INITIATED":
       case "RETURNED":
         return "bg-purple-50 text-purple-700 border-purple-200";
+      case "RTO_INITIATED":
+      case "RTO_IN_TRANSIT":
+        return "bg-amber-50 text-amber-800 border-amber-300";
+      case "RTO_DELIVERED":
+        return "bg-purple-50 text-purple-800 border-purple-300";
       default:
         return "bg-slate-50 text-slate-700 border-slate-200";
     }
@@ -220,10 +226,36 @@ export default function OrderDetailPage({
   const isCancelled = order.orderStatus === "CANCELLED";
   const isDelivered = order.orderStatus === "DELIVERED";
   const isReturned = order.orderStatus === "RETURNED" || order.orderStatus === "RETURN_INITIATED";
+  const isRtoDelivered = order.orderStatus === "RTO_DELIVERED";
+  const cancelInProgress =
+    order.cancellationState === "PENDING_COURIER_CANCEL" ||
+    order.cancellationState === "CANCELLATION_STARTED";
+  const canAdminCancel =
+    !isCancelled && !isDelivered && !isReturned && !isRtoDelivered && !cancelInProgress;
   const isUnpaidOnlinePending =
     order.orderStatus === "PENDING" &&
     String(order.paymentMethod || "").toUpperCase() !== "COD";
-  const canBook = !order.trackingNumber && !isCancelled && !isDelivered;
+  const canBook =
+    !order.trackingNumber &&
+    !isCancelled &&
+    !isDelivered &&
+    !cancelInProgress &&
+    !isRtoDelivered;
+
+  const handleRetryCancellation = async () => {
+    setIsRetryingCancel(true);
+    try {
+      const res = await AdminOrderService.retryCancellation(order.id);
+      showToast(res.message || "Retry completed.");
+      await fetchOrder();
+    } catch (err) {
+      showToast(
+        AdminOrderService.extractErrorMessage(err, "Failed to retry cancellation")
+      );
+    } finally {
+      setIsRetryingCancel(false);
+    }
+  };
 
   const handleBookShipment = async () => {
     setIsBooking(true);
@@ -330,15 +362,31 @@ export default function OrderDetailPage({
             <span>Update Status</span>
           </button>
 
-          {/* Cancel Order (if not already cancelled or delivered) */}
-          {!isCancelled && !isDelivered && (
+          {/* Cancel Order (blocked after DELIVERED / RETURNED / RTO_DELIVERED / CANCELLED) */}
+          {canAdminCancel && (
             <button
               onClick={() => setIsCancelModalOpen(true)}
               className="clay-button inline-flex items-center gap-1 px-2.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 transition"
-              title="Cancel Order & Restock Inventory"
+              title="Cancel Order"
             >
               <XCircle className="h-3.5 w-3.5" />
               <span className="hidden md:inline">Cancel</span>
+            </button>
+          )}
+
+          {/* Safe Retry Courier Cancel button */}
+          {order.canRetryCancellation && (
+            <button
+              onClick={handleRetryCancellation}
+              disabled={isRetryingCancel}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-xs font-bold text-white transition disabled:opacity-50"
+            >
+              {isRetryingCancel ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="h-3.5 w-3.5" />
+              )}
+              <span>Retry Cancel</span>
             </button>
           )}
 
@@ -355,6 +403,77 @@ export default function OrderDetailPage({
           )}
         </div>
       </div>
+
+      {/* Cancellation In Progress / Courier Failure Banner */}
+      {(cancelInProgress ||
+        order.courierCancelStatus === "FAILED" ||
+        order.courierCancelStatus === "MANUAL_REQUIRED" ||
+        order.hasFailedRefund) && (
+        <div
+          role="alert"
+          className={`clay-card p-4 border rounded-2xl flex flex-wrap items-start justify-between gap-3 text-xs ${
+            order.courierCancelStatus === "FAILED" || order.hasFailedRefund
+              ? "bg-rose-50 border-rose-300 text-rose-900"
+              : "bg-amber-50 border-amber-300 text-amber-950"
+          }`}
+        >
+          <div className="flex items-start gap-3 min-w-0 flex-1">
+            <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-amber-600" />
+            <div className="space-y-1 min-w-0">
+              <p className="font-bold text-sm">
+                {order.cancellationState === "PENDING_COURIER_CANCEL"
+                  ? "Cancellation pending courier confirmation"
+                  : order.cancellationState === "CANCELLATION_STARTED"
+                    ? "Cancellation started (awaiting parcel return / RTO)"
+                    : order.hasFailedRefund
+                      ? "Refund failed — retry needed"
+                      : "Courier cancellation needs attention"}
+              </p>
+              <p>
+                {order.cancellationState === "PENDING_COURIER_CANCEL"
+                  ? "Order is NOT cancelled, stock is NOT restored, and no refund has been sent yet. Booking/packing/pickup are blocked."
+                  : order.cancellationState === "CANCELLATION_STARTED"
+                    ? "Refund and stock restoration wait until RTO_DELIVERED."
+                    : null}
+              </p>
+              {order.courierCancelStatus && (
+                <p className="font-mono text-[11px]">
+                  Courier cancel status: <strong>{order.courierCancelStatus}</strong>
+                  {typeof order.courierCancelAttempts === "number"
+                    ? ` · Attempts: ${order.courierCancelAttempts}`
+                    : ""}
+                </p>
+              )}
+              {order.courierCancelError && (
+                <p className="text-rose-700 break-words">
+                  Courier error: {order.courierCancelError}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {order.canRetryCancellation && (
+              <button
+                type="button"
+                onClick={handleRetryCancellation}
+                disabled={isRetryingCancel}
+                className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer disabled:opacity-50"
+              >
+                {isRetryingCancel ? "Retrying..." : "Retry Courier Cancel"}
+              </button>
+            )}
+            {order.canRetryRefund && (
+              <button
+                type="button"
+                onClick={() => setIsRefundModalOpen(true)}
+                className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer"
+              >
+                Retry Refund
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Cancellation Banner (if cancelled) */}
       {isCancelled && (
@@ -1158,27 +1277,13 @@ export default function OrderDetailPage({
         <CancelOrderModal
           orderId={order.id}
           orderNumber={order.orderNumber}
+          currentStatus={order.orderStatus}
           paymentStatus={order.paymentStatus}
           grandTotal={order.grandTotal}
           isOpen={isCancelModalOpen}
           onClose={() => setIsCancelModalOpen(false)}
           onSuccess={(result) => {
-            const refund = result.refund;
-            let note = "Order cancelled and inventory restocked.";
-            if (refund?.success && refund.status === "INITIATED") {
-              note += ` Refund of ₹${refund.amount} initiated.`;
-            } else if (refund?.attempted && !refund.success) {
-              note += " The refund failed. Press Refund to try again.";
-            } else if (refund?.status === "ALREADY_REFUNDED") {
-              note += " A refund was already recorded for this order.";
-            }
-            if (
-              result.shipmentCancellation?.attempted &&
-              !result.shipmentCancellation.success
-            ) {
-              note += " Cancel the courier shipment with the courier manually.";
-            }
-            showToast(note);
+            showToast(result.message || "Cancellation updated.");
             fetchOrder();
           }}
         />

@@ -62,6 +62,7 @@ export default function OrdersPage() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<"ALL" | OrderStatus>("ALL");
+  const [cancellationFilter, setCancellationFilter] = useState<"in_progress" | "failed" | "attention" | undefined>(undefined);
   const [paymentStatus, setPaymentStatus] = useState<"ALL" | PaymentStatus>("ALL");
   const [sortBy, setSortBy] = useState<AdminOrderSortEnum>("createdAt_desc");
   const [dateFrom, setDateFrom] = useState("");
@@ -102,6 +103,7 @@ export default function OrdersPage() {
   // Active filters count
   const activeFiltersCount =
     (selectedStatus !== "ALL" ? 1 : 0) +
+    (cancellationFilter ? 1 : 0) +
     (paymentStatus !== "ALL" ? 1 : 0) +
     (search.trim() ? 1 : 0);
 
@@ -142,6 +144,7 @@ export default function OrdersPage() {
         page,
         limit,
         status: selectedStatus === "ALL" ? undefined : selectedStatus,
+        cancellationFilter,
         paymentStatus: paymentStatus === "ALL" ? undefined : paymentStatus,
         search: debouncedSearch.trim() || undefined,
         sort: sortBy,
@@ -167,7 +170,7 @@ export default function OrdersPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [page, limit, selectedStatus, paymentStatus, debouncedSearch, sortBy, dateFrom, dateTo]);
+  }, [page, limit, selectedStatus, cancellationFilter, paymentStatus, debouncedSearch, sortBy, dateFrom, dateTo]);
 
   useEffect(() => {
     fetchOrders();
@@ -176,6 +179,7 @@ export default function OrdersPage() {
   const handleClearAllFilters = () => {
     setSearch("");
     setSelectedStatus("ALL");
+    setCancellationFilter(undefined);
     setPaymentStatus("ALL");
     setSortBy("createdAt_desc");
     setPage(1);
@@ -249,6 +253,19 @@ export default function OrdersPage() {
           bg: "bg-purple-50 text-purple-700 border-purple-200/80",
           dot: "bg-purple-600",
           label: "Returned",
+        };
+      case "RTO_INITIATED":
+      case "RTO_IN_TRANSIT":
+        return {
+          bg: "bg-amber-50 text-amber-800 border-amber-200/80",
+          dot: "bg-amber-500",
+          label: "RTO Transit",
+        };
+      case "RTO_DELIVERED":
+        return {
+          bg: "bg-purple-50 text-purple-800 border-purple-200/80",
+          dot: "bg-purple-600",
+          label: "RTO Delivered",
         };
       default:
         return {
@@ -334,6 +351,41 @@ export default function OrdersPage() {
       )}
 
       <FailedRefundsBanner refreshKey={orders} />
+
+      {/* Cancellations in progress / courier failure banner */}
+      {summary &&
+        ((summary.cancellationInProgressCount || 0) > 0 ||
+          (summary.cancellationFailedCount || 0) > 0) && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-3"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-sm">Cancellations needing attention</p>
+                <p className="text-amber-800">
+                  {summary.cancellationInProgressCount || 0} cancellation(s) in progress
+                  {(summary.cancellationFailedCount || 0) > 0
+                    ? ` · ${summary.cancellationFailedCount} courier cancel failure(s) / manual recall(s)`
+                    : ""}
+                  . Open an order to inspect or safely retry.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedStatus("ALL");
+                setCancellationFilter("attention");
+                setPage(1);
+              }}
+              className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer transition"
+            >
+              View Cancellations
+            </button>
+          </div>
+        )}
 
       {/* Header Bar */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between min-w-0">
@@ -556,11 +608,12 @@ export default function OrdersPage() {
                 key={tab.label}
                 type="button"
                 onClick={() => {
+                  setCancellationFilter(undefined);
                   setSelectedStatus(tab.value);
                   setPage(1);
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                  isActive
+                  isActive && !cancellationFilter
                     ? "bg-[#2A241E] text-white shadow-xs"
                     : "bg-slate-100/80 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
                 }`}
@@ -569,7 +622,7 @@ export default function OrdersPage() {
                 {tab.count !== undefined && (
                   <span
                     className={`px-1.5 py-0.2 rounded-full text-[9.5px] font-mono ${
-                      isActive
+                      isActive && !cancellationFilter
                         ? "bg-white/20 text-white"
                         : "bg-slate-200 text-slate-700"
                     }`}
@@ -580,6 +633,32 @@ export default function OrdersPage() {
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedStatus("ALL");
+              setCancellationFilter((cur) => (cur === "attention" ? undefined : "attention"));
+              setPage(1);
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+              cancellationFilter === "attention"
+                ? "bg-amber-600 text-white shadow-xs"
+                : "bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
+            }`}
+          >
+            <span>Cancelling / Attention</span>
+            {summary && (
+              <span
+                className={`px-1.5 py-0.2 rounded-full text-[9.5px] font-mono ${
+                  cancellationFilter === "attention"
+                    ? "bg-white/20 text-white"
+                    : "bg-amber-200/70 text-amber-900"
+                }`}
+              >
+                {(summary.cancellationInProgressCount || 0) + (summary.cancellationFailedCount || 0)}
+              </span>
+            )}
+          </button>
         </div>
 
         {/* Search, Filter & Sort Controls Row */}
@@ -883,6 +962,39 @@ export default function OrdersPage() {
                             <Truck className="h-2.5 w-2.5 shrink-0" />
                             <span>AWB: {ord.trackingNumber}</span>
                           </span>
+                        )}
+                        {(ord.cancellationState === "PENDING_COURIER_CANCEL" ||
+                          ord.cancellationState === "CANCELLATION_STARTED" ||
+                          ord.courierCancelStatus === "FAILED" ||
+                          ord.courierCancelStatus === "MANUAL_REQUIRED" ||
+                          ord.hasFailedRefund) && (
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {ord.cancellationState === "PENDING_COURIER_CANCEL" && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold uppercase">
+                                Cancelling
+                              </span>
+                            )}
+                            {ord.cancellationState === "CANCELLATION_STARTED" && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold uppercase">
+                                Cancel Started (RTO)
+                              </span>
+                            )}
+                            {ord.courierCancelStatus === "FAILED" && (
+                              <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-bold uppercase">
+                                Courier Failed
+                              </span>
+                            )}
+                            {ord.courierCancelStatus === "MANUAL_REQUIRED" && (
+                              <span className="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 text-[9px] font-bold uppercase">
+                                Manual Recall
+                              </span>
+                            )}
+                            {ord.hasFailedRefund && (
+                              <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold uppercase">
+                                Refund Failed
+                              </span>
+                            )}
+                          </div>
                         )}
                       </td>
 

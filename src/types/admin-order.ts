@@ -10,7 +10,10 @@ export type OrderStatus =
   | "DELIVERED"
   | "CANCELLED"
   | "RETURN_INITIATED"
-  | "RETURNED";
+  | "RETURNED"
+  | "RTO_INITIATED"
+  | "RTO_IN_TRANSIT"
+  | "RTO_DELIVERED";
 
 export type PaymentStatus =
   | "PENDING"
@@ -97,6 +100,14 @@ export interface AdminOrderItem {
   courierPartner?: string | null;
   estimatedDelivery?: string | null;
   hasReturns?: boolean;
+  cancellationState?: string | null;
+  cancellationRequestedAt?: string | null;
+  courierCancelStatus?: string | null;
+  courierCancelAttempts?: number;
+  courierCancelError?: string | null;
+  hasFailedRefund?: boolean;
+  canRetryCancellation?: boolean;
+  canRetryRefund?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -112,6 +123,9 @@ export interface AdminOrderSummary {
   deliveredCount: number;
   cancelledCount: number;
   returnedCount?: number;
+  cancellationInProgressCount?: number;
+  cancellationFailedCount?: number;
+  refundFailedCount?: number;
 }
 
 export interface AdminOrderPagination {
@@ -199,6 +213,7 @@ export interface AdminOrdersQuery {
   paymentStatus?: PaymentStatus;
   customerId?: string;
   search?: string;
+  cancellationFilter?: "in_progress" | "failed" | "attention";
   dateFrom?: string;
   dateTo?: string;
   sort?: AdminOrderSortEnum;
@@ -227,12 +242,17 @@ export interface AdminCancelOrderDto {
 export interface AdminCancelOrderResult {
   success: boolean;
   message: string;
+  pending?: boolean;
+  cancellationStarted?: boolean;
+  cancellationState?: string;
   data: any;
   refund?: {
     attempted: boolean;
     success: boolean;
+    deferredUntilRto?: boolean;
     status:
       | 'NOT_REQUIRED'
+      | 'DEFERRED_UNTIL_RTO'
       | 'ALREADY_REFUNDED'
       | 'INITIATED'
       | 'FAILED'
@@ -244,6 +264,7 @@ export interface AdminCancelOrderResult {
   shipmentCancellation?: {
     attempted: boolean;
     success: boolean;
+    outcome?: string;
     message: string;
   };
 }

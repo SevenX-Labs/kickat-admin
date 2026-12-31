@@ -25,7 +25,7 @@ const ORDER_STATUS_OPTIONS: { label: string; value: OrderStatus; desc: string }[
   { label: "Out For Delivery", value: "OUT_FOR_DELIVERY", desc: "Package out with delivery agent" },
   { label: "Delivered", value: "DELIVERED", desc: "Successfully handed over to customer" },
   { label: "Pending", value: "PENDING", desc: "Order awaiting verification or payment confirmation" },
-  { label: "Cancelled", value: "CANCELLED", desc: "Cancelled (prefer Cancel modal to restock items)" },
+  { label: "Cancelled", value: "CANCELLED", desc: "Runs full safe cancel flow (courier, stock & refund)" },
   { label: "Return Initiated", value: "RETURN_INITIATED", desc: "Customer requested return / exchange" },
   { label: "Returned", value: "RETURNED", desc: "Goods received back in warehouse" },
 ];
