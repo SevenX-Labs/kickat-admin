@@ -239,11 +239,6 @@ export default function BannersPage() {
                     <td className="px-4 py-3">
                       <div className="font-bold text-[#2A241E]">{b.internalName}</div>
                       <div className="text-[11px] text-slate-500">Pos #{idx + 1} · {b.linkUrl}</div>
-                      {b.bannerKind === "IMAGE" && !b.mobileImageUrl && (
-                        <div className="text-[10.5px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 inline-flex items-center gap-1 mt-1">
-                          <AlertTriangle className="h-3 w-3 text-amber-600" /> Mobile image missing
-                        </div>
-                      )}
                       {b.couponHiddenOrInactiveWarning && (
                         <div className="text-[10.5px] font-semibold text-amber-700 flex items-center gap-1 mt-0.5">
                           <AlertTriangle className="h-3 w-3" /> Linked coupon is OFF, hidden, expired, or maxed

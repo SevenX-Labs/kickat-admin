@@ -96,7 +96,7 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
   const [internalName, setInternalName] = useState("");
   const [couponId, setCouponId] = useState("");
   const [coupons, setCoupons] = useState<AdminCoupon[]>([]);
-  const [theme, setTheme] = useState<BannerTheme>("ORANGE");
+  const [theme, setTheme] = useState<BannerTheme>("CREAM");
   const [heading, setHeading] = useState("");
   const [subtext, setSubtext] = useState("");
   const [buttonText, setButtonText] = useState("Shop Now");
@@ -151,7 +151,7 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
       setBannerKind("COUPON");
       setInternalName("");
       setCouponId("");
-      setTheme("ORANGE");
+      setTheme("CREAM");
       setHeading("");
       setSubtext("");
       setButtonText("Shop Now");
@@ -206,24 +206,24 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
 
   const themeBg =
     theme === "CREAM"
-      ? "bg-gradient-to-br from-[#fffdf7] via-[#fcebd0] to-[#f7d6a2] text-[#111c24] border border-[#efd4ab]"
+      ? "bg-gradient-to-br from-[#fffef9] via-[#faf3e6] to-[#f3e4cb] text-[#111c24] border border-[#e7d5b8]"
       : theme === "NAVY"
         ? "bg-gradient-to-br from-[#0e1922] via-[#162938] to-[#1f3b4f] text-white"
-        : "bg-gradient-to-br from-[#db5a00] via-[#c64700] to-[#9b3300] text-white";
+        : "bg-gradient-to-br from-[#fffdf8] via-[#fff1d9] to-[#fce1b6] text-[#111c24] border border-[#f1d3a4]";
 
   const previewDiscountColor =
-    theme === "CREAM" ? "text-[#b44600]" : theme === "NAVY" ? "text-[#ffb84d]" : "text-white";
+    theme === "NAVY" ? "text-[#ffb84d]" : theme === "CREAM" ? "text-[#b44600]" : "text-[#c95400]";
   const previewEyebrowBg =
-    theme === "CREAM"
-      ? "bg-[#b44600] text-white"
-      : theme === "NAVY"
-        ? "bg-orange-500/25 text-[#ffd591]"
-        : "bg-[#111c24]/35 text-[#fff8ee]";
+    theme === "NAVY"
+      ? "bg-orange-500/25 text-[#ffd591]"
+      : theme === "CREAM"
+        ? "bg-[#f5e6cc] text-[#8f3900]"
+        : "bg-[#ffedd5] text-[#b44600]";
   const previewCtaBg =
-    theme === "CREAM"
-      ? "bg-[#b44600] text-white"
-      : theme === "NAVY"
-        ? "bg-[#f99205] text-[#111c24]"
+    theme === "NAVY"
+      ? "bg-[#f99205] text-[#111c24]"
+      : theme === "CREAM"
+        ? "bg-[#b44600] text-white"
         : "bg-[#111c24] text-white";
 
   const handleSelectImageForCrop = async (file: File | undefined, slot: BannerCropSlot) => {
@@ -313,13 +313,7 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
     }
     if (bannerKind === "IMAGE") {
       if (!imageUrl.trim()) {
-        setError("Desktop image (1920×640px, 3:1) is required.");
-        return;
-      }
-      // Both images are required for new image banners.
-      const isNew = !banner;
-      if (!mobileImageUrl.trim() && isNew) {
-        setError("Mobile image (1080×810px, 4:3) is required for new image banners.");
+        setError("Banner image (1920×640px, 3:1 recommended) is required.");
         return;
       }
       if (imageAlt.trim().length < 2) {
@@ -337,7 +331,7 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
       subtext: bannerKind === "IMAGE" ? subtext.trim() || null : null,
       buttonText: buttonText.trim() || null,
       imageUrl: imageUrl.trim() || null,
-      mobileImageUrl: bannerKind === "IMAGE" ? mobileImageUrl.trim() || null : null,
+      mobileImageUrl: null,
       imageAlt: imageAlt.trim() || null,
       textAlign,
       textTone,
@@ -428,7 +422,7 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
                 <ImageIcon className="h-8 w-8 text-slate-700" />
                 <h3 className="text-base font-extrabold text-[#2A241E]">Image Banner</h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Upload separate <strong>Desktop 1920×640 (3:1)</strong> and <strong>Mobile 1080×810 (4:3)</strong> images with built-in cropper and safe-area guide.
+                  Upload <strong>one common image (1920×640, 3:1)</strong> that works cleanly on both desktop and mobile with built-in cropper and safe-area guide.
                 </p>
               </button>
             </div>
@@ -525,13 +519,13 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
                     )}
                   </div>
 
-                  {/* Mobile 4:3 */}
+                  {/* Mobile Preview — exact same common image */}
                   <div className="space-y-1">
                     <span className="text-[10px] font-bold text-slate-400">
-                      Mobile — 4:3 (1080×810)
+                      Mobile (same image)
                     </span>
                     {bannerKind === "COUPON" ? (
-                      <div className={`relative rounded-xl overflow-hidden grid grid-cols-[1.55fr_0.85fr] grid-rows-[1fr_10px_auto] aspect-[4/3] shadow-md ${themeBg}`}>
+                      <div className={`relative rounded-xl overflow-hidden grid grid-cols-[1.55fr_0.85fr] grid-rows-[1fr_10px_auto] aspect-[16/10] shadow-md ${themeBg}`}>
                         <div className="flex flex-col justify-center pl-2.5 gap-0.5 min-w-0">
                           <span className={`text-[7px] font-extrabold uppercase px-1.5 py-0.5 rounded-full w-fit ${previewEyebrowBg}`}>
                             {heading || "First Order"}
@@ -562,14 +556,12 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
                         </div>
                       </div>
                     ) : (
-                      <div className="relative rounded-xl overflow-hidden bg-slate-200 aspect-[4/3] shadow-md">
-                        {mobileImageUrl ? (
-                          <img src={mobileImageUrl} alt="mobile preview" className="w-full h-full object-cover object-center" />
+                      <div className="relative rounded-xl overflow-hidden bg-slate-200 aspect-[3/1] shadow-md">
+                        {imageUrl ? (
+                          <img src={imageUrl} alt="mobile preview" className="w-full h-full object-cover object-center" />
                         ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 text-center px-2">
-                            <AlertTriangle className="h-4 w-4 mb-1 text-amber-600" />
-                            Mobile image missing
-                            <span className="text-[9px] font-medium text-amber-700">Hidden on mobile</span>
+                          <div className="w-full h-full flex items-center justify-center text-[9px] font-bold text-slate-500 text-center px-2">
+                            Uses same 3:1 image
                           </div>
                         )}
                       </div>
@@ -631,8 +623,8 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
                         onChange={(e) => setTheme(e.target.value as BannerTheme)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white focus:outline-none focus:border-orange-500"
                       >
-                        <option value="ORANGE">KickAt Orange</option>
-                        <option value="CREAM">Warm Cream</option>
+                        <option value="CREAM">Light Warm Cream</option>
+                        <option value="ORANGE">Soft Light Peach</option>
                         <option value="NAVY">KickAt Navy</option>
                       </select>
                     </label>
@@ -719,94 +711,79 @@ export function BannerFormModal({ open, banner, onClose, onSave }: BannerFormMod
                 </>
               ) : (
                 <>
-                  {banner && !mobileImageUrl && (
-                    <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-800">
-                      <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
-                      <span>
-                        <strong>Mobile image missing.</strong> Until you upload a 4:3 mobile image (1080×810px, min 720×540px), this banner will be hidden on mobile devices.
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {(["desktop", "mobile"] as BannerCropSlot[]).map((slot) => {
-                      const spec = BANNER_IMAGE_SPECS[slot];
-                      const currentUrl = slot === "desktop" ? imageUrl : mobileImageUrl;
-                      const isUploading = uploadingSlot === slot;
-                      return (
-                        <div key={slot} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-extrabold text-[#2A241E]">
-                              {spec.label} * ({spec.aspectLabel})
-                            </span>
-                            <span className="text-[10.5px] font-semibold text-slate-500">
-                              {spec.recommendedW}×{spec.recommendedH} (min {spec.minW}×{spec.minH})
-                            </span>
-                          </div>
-
-                          <label className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border-2 border-dashed border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer hover:border-orange-500">
-                            <Upload className="h-4 w-4 text-orange-500" />
-                            {isUploading
-                              ? "Optimizing & uploading..."
-                              : currentUrl
-                                ? `Replace & Crop ${spec.aspectLabel}`
-                                : `Upload & Crop ${spec.aspectLabel}`}
-                            <input
-                              type="file"
-                              accept="image/jpeg,image/png,image/webp"
-                              className="hidden"
-                              onChange={(e) => {
-                                void handleSelectImageForCrop(e.target.files?.[0], slot);
-                                e.target.value = "";
-                              }}
-                            />
-                          </label>
-
-                          <div className="flex items-center gap-1.5">
-                            <input
-                              type="text"
-                              value={currentUrl}
-                              onChange={(e) =>
-                                slot === "desktop"
-                                  ? setImageUrl(e.target.value)
-                                  : setMobileImageUrl(e.target.value)
-                              }
-                              placeholder="https://... (cropped URL or paste existing)"
-                              className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-mono text-slate-700"
-                            />
-                            {currentUrl && (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => void handleCopy(currentUrl, slot)}
-                                  className={`p-1.5 rounded-lg border ${
-                                    copiedSlot === slot
-                                      ? "bg-emerald-50 border-emerald-200 text-emerald-700"
-                                      : "bg-white border-slate-200 text-slate-600"
-                                  }`}
-                                  title={copiedSlot === slot ? "Copied!" : "Copy URL"}
-                                >
-                                  {copiedSlot === slot ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    slot === "desktop" ? setImageUrl("") : setMobileImageUrl("")
-                                  }
-                                  className="text-[11px] font-bold text-rose-600 px-1.5"
-                                >
-                                  Clear
-                                </button>
-                              </>
-                            )}
-                          </div>
-                          <p className="text-[10.5px] text-slate-500">
-                            Safe area: keep important text inside the middle 90%.
-                          </p>
+                  {(() => {
+                    const spec = BANNER_IMAGE_SPECS.desktop;
+                    const isUploading = uploadingSlot === "desktop";
+                    return (
+                      <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-extrabold text-[#2A241E]">
+                            Banner Image * (same for web &amp; mobile, {spec.aspectLabel})
+                          </span>
+                          <span className="text-[10.5px] font-semibold text-slate-500">
+                            Recommended {spec.recommendedW}×{spec.recommendedH} (min {spec.minW}×{spec.minH})
+                          </span>
                         </div>
-                      );
-                    })}
-                  </div>
+
+                        <label className="flex items-center justify-center gap-2 px-3 py-3 rounded-xl border-2 border-dashed border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer hover:border-orange-500">
+                          <Upload className="h-4 w-4 text-orange-500" />
+                          {isUploading
+                            ? "Optimizing & uploading..."
+                            : imageUrl
+                              ? "Replace & Crop Image (3:1)"
+                              : "Upload & Crop Image (3:1)"}
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="hidden"
+                            onChange={(e) => {
+                              void handleSelectImageForCrop(e.target.files?.[0], "desktop");
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            value={imageUrl}
+                            onChange={(e) => setImageUrl(e.target.value)}
+                            placeholder="https://... (uploaded URL or paste existing)"
+                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-mono text-slate-700"
+                          />
+                          {imageUrl && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => void handleCopy(imageUrl, "desktop")}
+                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold ${
+                                  copiedSlot === "desktop"
+                                    ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                    : "bg-white border-slate-200 text-slate-600"
+                                }`}
+                              >
+                                {copiedSlot === "desktop" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                                {copiedSlot === "desktop" ? "Copied!" : "Copy"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setImageUrl("");
+                                  setMobileImageUrl("");
+                                }}
+                                className="text-[11px] font-bold text-rose-600 px-1.5"
+                              >
+                                Clear
+                              </button>
+                            </>
+                          )}
+                        </div>
+                        <p className="text-[10.5px] text-slate-500">
+                          One image automatically shows on both desktop and mobile without cropping. Keep important text inside the middle 90%.
+                        </p>
+                      </div>
+                    );
+                  })()}
 
                   <label className="block space-y-1">
                     <span className="text-xs font-bold text-slate-700">Image Description (Alt Text) *</span>

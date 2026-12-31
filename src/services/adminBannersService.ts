@@ -76,22 +76,22 @@ export interface BannerPayload {
 
 export const BANNER_IMAGE_SPECS = {
   desktop: {
-    label: "Desktop Image",
+    label: "Banner Image (Web & Mobile)",
     aspect: 3 / 1,
     aspectLabel: "3:1",
     recommendedW: 1920,
     recommendedH: 640,
-    minW: 1440,
-    minH: 480,
+    minW: 1200,
+    minH: 400,
   },
   mobile: {
-    label: "Mobile Image",
-    aspect: 4 / 3,
-    aspectLabel: "4:3",
-    recommendedW: 1080,
-    recommendedH: 810,
-    minW: 720,
-    minH: 540,
+    label: "Optional Mobile Override",
+    aspect: 3 / 1,
+    aspectLabel: "3:1",
+    recommendedW: 1920,
+    recommendedH: 640,
+    minW: 1200,
+    minH: 400,
   },
 } as const;
 
