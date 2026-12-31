@@ -37,15 +37,6 @@ export const metadata: Metadata = {
     template: "%s | KickAt Admin",
   },
   description: "KickAt Ecommerce Official Administration & Management Panel",
-  icons: {
-    icon: [
-      { url: "/logo.png" },
-      { url: "/favicon.ico", sizes: "32x32" },
-      { url: "/icon.png", type: "image/png" },
-    ],
-    shortcut: "/logo.png",
-    apple: "/logo.png",
-  },
 };
 
 export default function RootLayout({
