@@ -1537,7 +1537,7 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
                     Single Product Pricing & Inventory
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Customers will buy this product at this price.
+                    Enter final prices including 18% GST — customers see these exact amounts everywhere.
                   </p>
                 </div>
 
@@ -1545,7 +1545,7 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
                   {/* Original Price */}
                   <div className="space-y-1">
                     <label className="block text-xs font-bold text-slate-700">
-                      Original Price *
+                      Original Price / MRP (incl. 18% GST) *
                     </label>
                     <div className="relative">
                       <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-400">
@@ -1580,7 +1580,7 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
                   {/* Selling Price */}
                   <div className="space-y-1">
                     <label className="block text-xs font-bold text-slate-700">
-                      Selling Price
+                      Selling Price (incl. 18% GST)
                     </label>
                     <div className="relative">
                       <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-400">
@@ -1609,17 +1609,29 @@ export function ProductForm({ mode, initialProduct, isDuplicate }: ProductFormPr
                         <AlertCircle className="h-3 w-3 shrink-0" />
                         {errors.discountPrice}
                       </p>
-                    ) : (
-                      <p className="text-[11px] text-slate-400">
-                        Leave empty if selling at Original Price.
-                      </p>
-                    )}
+                    ) : (() => {
+                      const effectiveSell = Number(discountPrice !== "" && discountPrice !== null ? discountPrice : price);
+                      if (Number.isFinite(effectiveSell) && effectiveSell > 0) {
+                        const gstPart = Math.round(((effectiveSell * 18) / 118) * 100) / 100;
+                        const basePart = Math.round((effectiveSell - gstPart) * 100) / 100;
+                        return (
+                          <p className="text-[11px] text-emerald-700 font-medium">
+                            Incl. 18% GST: Base ₹{basePart.toFixed(2)} + GST ₹{gstPart.toFixed(2)}
+                          </p>
+                        );
+                      }
+                      return (
+                        <p className="text-[11px] text-slate-400">
+                          Leave empty if selling at Original Price.
+                        </p>
+                      );
+                    })()}
                   </div>
 
                   {/* VIP Price */}
                   <div className="space-y-1">
                     <label className="block text-xs font-bold text-amber-700">
-                      VIP Price (VIP Members Only)
+                      VIP Price (incl. 18% GST)
                     </label>
                     <div className="relative">
                       <span className="absolute left-3 top-2.5 text-xs font-bold text-amber-500">

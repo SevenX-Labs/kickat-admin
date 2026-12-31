@@ -458,10 +458,10 @@ export function VariantOptionCard({
 
       {/* Option Pricing & Stock */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
-        {/* Original Price */}
+        {/* Original Price / MRP */}
         <div className="space-y-1">
           <label className="block text-xs font-bold text-slate-700">
-            Original Price (MRP) *
+            Original Price / MRP (incl. 18% GST) *
           </label>
           <div className="relative">
             <span className="absolute left-3 top-2 text-xs font-bold text-slate-400">
@@ -497,7 +497,7 @@ export function VariantOptionCard({
         {/* Selling Price */}
         <div className="space-y-1">
           <label className="block text-xs font-bold text-slate-700">
-            Selling Price (Offer - Optional)
+            Selling Price (incl. 18% GST)
           </label>
           <div className="relative">
             <span className="absolute left-3 top-2 text-xs font-bold text-slate-400">
@@ -533,7 +533,7 @@ export function VariantOptionCard({
         {/* VIP Price */}
         <div className="space-y-1">
           <label className="block text-xs font-bold text-amber-700">
-            VIP Price (VIP Members)
+            VIP Price (incl. 18% GST)
           </label>
           <div className="relative">
             <span className="absolute left-3 top-2 text-xs font-bold text-amber-500">

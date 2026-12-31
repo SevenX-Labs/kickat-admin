@@ -286,11 +286,11 @@ export default function SettingsPage() {
           netbanking: { enabled: netbankingEnabled },
         },
         tax: {
-          gstEnabled,
+          gstEnabled: true,
           gstNumber: gstin.trim() || null,
-          gstPercentage: Number(gstPercentage) || 0,
-          gstAppliesToDelivery,
-          taxInclusive,
+          gstPercentage: Number(gstPercentage) > 0 ? Number(gstPercentage) : 18,
+          gstAppliesToDelivery: false,
+          taxInclusive: true,
         },
         delivery: {
           deliveryFeeEnabled,
@@ -918,33 +918,27 @@ export default function SettingsPage() {
             </section>
           )}
 
-          {/* SECTION 3: TAX & GST */}
+          {/* SECTION 3: TAX & GST (ALWAYS INCLUSIVE) */}
           {(activeTab === "all" || activeTab === "tax") && (
             <section className="clay-card p-5 sm:p-7 space-y-6">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 gap-3">
+              <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-100 gap-3">
                 <div className="flex items-center gap-2.5">
                   <div className="p-2 rounded-xl bg-blue-50 text-blue-600">
                     <Receipt className="h-5 w-5" />
                   </div>
                   <div>
                     <h2 className="font-fraunces text-base sm:text-lg font-bold text-[#2A241E]">
-                      Tax & GST Computation Rules
+                      Tax &amp; GST Details
                     </h2>
                     <p className="text-[11px] text-slate-500">
-                      GSTIN registration, percentage rates, inclusive tax & shipping GST rules
+                      GSTIN for tax invoices — all product prices include 18% GST
                     </p>
                   </div>
                 </div>
 
-                <label className="flex items-center gap-2 cursor-pointer shrink-0">
-                  <span className="text-xs font-bold text-slate-700">Enable GST Tax</span>
-                  <input
-                    type="checkbox"
-                    checked={gstEnabled}
-                    onChange={(e) => setGstEnabled(e.target.checked)}
-                    className="rounded text-blue-600 h-4 w-4 cursor-pointer"
-                  />
-                </label>
+                <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-700">
+                  18% GST Included in All Prices
+                </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -952,61 +946,22 @@ export default function SettingsPage() {
                   <label className="block font-bold text-slate-700">GSTIN Registration Number</label>
                   <input
                     type="text"
-                    disabled={!gstEnabled}
                     value={gstin}
                     onChange={(e) => setGstin(e.target.value.toUpperCase())}
                     placeholder="27AAAAA0000A1Z5"
-                    className="w-full rounded-2xl bg-slate-50 border border-slate-200 p-2.5 font-mono text-slate-800 disabled:opacity-50"
+                    className="w-full rounded-2xl bg-slate-50 border border-slate-200 p-2.5 font-mono text-slate-800"
                   />
+                  <p className="text-[10px] text-slate-500">
+                    Printed on downloadable tax invoices and GST reports.
+                  </p>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block font-bold text-slate-700">Default GST Rate (%)</label>
-                  <input
-                    type="number"
-                    disabled={!gstEnabled}
-                    min="0"
-                    max="100"
-                    value={gstPercentage}
-                    onChange={(e) => setGstPercentage(Number(e.target.value) || 0)}
-                    placeholder="18"
-                    className="w-full rounded-2xl bg-slate-50 border border-slate-200 p-2.5 font-medium text-slate-800 disabled:opacity-50"
-                  />
+                  <label className="block font-bold text-slate-700">Pricing Tax Mode</label>
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-2.5 text-slate-700 leading-relaxed">
+                    <span className="font-bold text-slate-900">All-inclusive (18% GST)</span> — customers see the final price on every page with no extra GST added at checkout.
+                  </div>
                 </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
-                <label className="flex items-center gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-200 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    disabled={!gstEnabled}
-                    checked={taxInclusive}
-                    onChange={(e) => setTaxInclusive(e.target.checked)}
-                    className="rounded text-blue-600 h-4 w-4"
-                  />
-                  <div>
-                    <span className="font-bold text-slate-800 block">Tax Inclusive Prices</span>
-                    <span className="text-[10px] text-slate-500">
-                      Product catalog prices already include GST.
-                    </span>
-                  </div>
-                </label>
-
-                <label className="flex items-center gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-200 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    disabled={!gstEnabled}
-                    checked={gstAppliesToDelivery}
-                    onChange={(e) => setGstAppliesToDelivery(e.target.checked)}
-                    className="rounded text-blue-600 h-4 w-4"
-                  />
-                  <div>
-                    <span className="font-bold text-slate-800 block">Apply GST to Shipping</span>
-                    <span className="text-[10px] text-slate-500">
-                      Apply tax calculation to delivery and handling charges.
-                    </span>
-                  </div>
-                </label>
               </div>
             </section>
           )}
