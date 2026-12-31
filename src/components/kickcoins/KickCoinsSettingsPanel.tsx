@@ -161,11 +161,10 @@ export default function KickCoinsSettingsPanel() {
         {message && (
           <div
             role="status"
-            className={`rounded-xl px-4 py-3 text-xs font-semibold flex items-center gap-2 border ${
-              message.type === "success"
-                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                : "bg-rose-50 text-rose-800 border-rose-200"
-            }`}
+            className={`rounded-xl px-4 py-3 text-xs font-semibold flex items-center gap-2 border ${message.type === "success"
+              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+              : "bg-rose-50 text-rose-800 border-rose-200"
+              }`}
           >
             {message.type === "success" ? (
               <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -270,9 +269,8 @@ export default function KickCoinsSettingsPanel() {
               Reward Chances (must total 100%)
             </h3>
             <span
-              className={`text-xs font-bold ${
-                Math.abs(chanceSum - 100) <= 0.01 ? "text-emerald-700" : "text-rose-600"
-              }`}
+              className={`text-xs font-bold ${Math.abs(chanceSum - 100) <= 0.01 ? "text-emerald-700" : "text-rose-600"
+                }`}
             >
               Total: {chanceSum.toFixed(1)}%
             </span>

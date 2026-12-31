@@ -112,22 +112,20 @@ export default function CustomerKickCoinsCard({ customerId }: { customerId: stri
             <button
               type="button"
               onClick={() => setMode("add")}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border ${
-                mode === "add"
-                  ? "bg-emerald-50 text-emerald-800 border-emerald-300"
-                  : "bg-white text-slate-600 border-slate-200"
-              }`}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border ${mode === "add"
+                ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                : "bg-white text-slate-600 border-slate-200"
+                }`}
             >
               <PlusCircle className="h-3.5 w-3.5" /> Add Coins
             </button>
             <button
               type="button"
               onClick={() => setMode("remove")}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border ${
-                mode === "remove"
-                  ? "bg-rose-50 text-rose-800 border-rose-300"
-                  : "bg-white text-slate-600 border-slate-200"
-              }`}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border ${mode === "remove"
+                ? "bg-rose-50 text-rose-800 border-rose-300"
+                : "bg-white text-slate-600 border-slate-200"
+                }`}
             >
               <MinusCircle className="h-3.5 w-3.5" /> Remove Coins
             </button>
@@ -179,13 +177,12 @@ export default function CustomerKickCoinsCard({ customerId }: { customerId: stri
                     </p>
                   </div>
                   <span
-                    className={`font-bold shrink-0 ${
-                      h.coinsDelta > 0
-                        ? "text-emerald-700"
-                        : h.coinsDelta < 0
-                          ? "text-rose-600"
-                          : "text-slate-500"
-                    }`}
+                    className={`font-bold shrink-0 ${h.coinsDelta > 0
+                      ? "text-emerald-700"
+                      : h.coinsDelta < 0
+                        ? "text-rose-600"
+                        : "text-slate-500"
+                      }`}
                   >
                     {h.coinsDelta > 0 ? `+${h.coinsDelta}` : h.coinsDelta}
                   </span>
